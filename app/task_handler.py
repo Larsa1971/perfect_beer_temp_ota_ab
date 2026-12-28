@@ -60,6 +60,7 @@ def restart_stale(now):
 wifi_status = 'Ansluter'
 clock_status = 'Väntar på tid'
 system = {}
+check_time = install_time = next_check = None
 
 def slot_info(ctx):
     import json

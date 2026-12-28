@@ -60,3 +60,7 @@ Dygnsbytet sparar kompressorns sekunder tillsammans med energivärdena. Gårdage
 Manuell minnesstädning sker normalt var femte sekund och inför OTA, dygnsloggning och generering av hela HTML-sidan. Vid mindre än 64 KiB ledigt RAM görs en extra kontroll med minst en sekund mellan lågminnesstädningarna. MicroPythons automatiska städning är kvar. Statistiken gäller manuella körningar. Lägsta fria RAM är lägsta observerade värde sedan appstart. Jämför gc_after i byte med tidigare versioners mätningar efter städning. Webbpanelens aktuella minne kan variera mellan körningarna.
 
  Se [protokollet](docs/TEST_RESULTS.md) för omfattning och begränsningar.
+
+## Version 17
+
+Under System och uppdatering visas senaste kontrollen, senast verifierad version i GitHub-kanalen, nästa planerade kontroll och tidpunkten då en provstart bekräftades. Uppgifterna finns i RAM och kan saknas efter omstart eller före tidssynkronisering. Vid en nyare version hämtar startmodulen själv det signerade manifestet igen innan installation. Installera startkoden för version 16 via USB först.

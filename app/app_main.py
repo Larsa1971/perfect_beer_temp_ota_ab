@@ -41,6 +41,22 @@ def healthy(now, health, valid):
     return valid and all(name in health and 0 <= time.ticks_diff(now, health[name]) < 5000
                          for name in ('temperature', 'display', 'energy'))
 
+def check_channel(ctx):
+    # The installed supervisor returns only a boolean. Read the signed channel
+    # for display and leave all installations to its normal validation path.
+    from ota.http import GitHub
+    from ota.integrity import manifest, MAX_MANIFEST
+    import sys, trust
+    client = GitHub(config,ctx.feed)
+    raw = client.get('channel/manifest.json',MAX_MANIFEST)
+    sig = client.get('channel/manifest.sig',512)
+    version = manifest(raw,sig,trust.PUBLIC_KEY,runtime=sys.implementation.version)['version']
+    tasks.system['ota_remote'] = 'v%d' % version
+    if version > ctx.state['floor']:
+        del raw, sig, client
+        memory_stats.collect('OTA')
+        ctx.check_update()
+
 async def main(ctx):
     import controller as c
     import time_handler
@@ -80,6 +96,7 @@ async def main(ctx):
         ctx.feed()
         if ctx.trial and since is not None and time.ticks_diff(now, since) >= config.CONFIRM_AFTER_MS:
             ctx.confirm()
+            tasks.install_time = time_handler.uptime_ms()//1000
             eventlog.event('OTA bekräftad v%s, plats %s' % (tasks.version,ctx.slot))
             tasks.slot_info(ctx)
         check_due = tasks.requested or (automatic and time.ticks_diff(now, next_check) >= 0)
@@ -103,14 +120,16 @@ async def main(ctx):
             try:
                 tasks.status = 'Kontrollerar'
                 memory_stats.collect('OTA')
-                ctx.check_update()
+                check_channel(ctx)
                 tasks.status = 'Ingen ny version'
             except Exception as exc:
                 tasks.status = tasks.ota_error(exc)
                 print('OTA:', repr(exc))
+            tasks.check_time = time_handler.uptime_ms()//1000
             eventlog.event('OTA: '+tasks.status)
             tasks.slot_info(ctx)
             next_check = time.ticks_add(time.ticks_ms(), config.OTA_INTERVAL_MS)
+        tasks.next_check = next_check if automatic else None
         await asyncio.sleep_ms(250)
 
 def run(ctx):

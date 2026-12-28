@@ -125,6 +125,21 @@ def get_fs_kb(path="/"):
         return None, None
 
 
+def ota_info(out):
+    start = time_handler.start_time_s
+    for name,key in (('check_time','ota_last'),('install_time','ota_install')):
+        tick = getattr(task_handler,name,None)
+        out[key] = time_handler.timestamp(start+tick) if start and tick is not None else '--'
+    out.setdefault('ota_remote','--')
+    due = getattr(task_handler,'next_check',None)
+    if not cfg.AUTO_OTA:
+        out['ota_next'] = 'Av'
+    elif due is None or not start:
+        out['ota_next'] = '--'
+    else:
+        wait = time.ticks_diff(due,time.ticks_ms())
+        out['ota_next'] = time_handler.timestamp(time.time()+wait//1000) if wait>0 else 'Väntar'
+
 def get_display_with_space():
     # Return a display dict with RAM+Flash keys added (without modifying controller.DISPLAY_DATA)
     d = controller.DISPLAY_DATA
@@ -135,6 +150,7 @@ def get_display_with_space():
         pass
 
     out.update(getattr(task_handler, 'system', {}))
+    ota_info(out)
     out['ota_status'] = getattr(task_handler, 'status', '--')
     out['wifi_status'] = getattr(task_handler, 'wifi_status', '--')
     out['clock_status'] = getattr(task_handler, 'clock_status', '--')
@@ -330,6 +346,10 @@ def _build_status_values():
         "reserve": html_escape(d.get("reserve", "--")),
         "boot_status": html_escape(d.get("boot_status", "--")),
         "ota_status": html_escape(d.get("ota_status", "--")),
+        "ota_last": html_escape(d.get("ota_last", "--")),
+        "ota_remote": html_escape(d.get("ota_remote", "--")),
+        "ota_next": html_escape(d.get("ota_next", "--")),
+        "ota_install": html_escape(d.get("ota_install", "--")),
         "wifi_status": html_escape(d.get("wifi_status", "--")),
         "clock_status": html_escape(d.get("clock_status", "--")),
 
@@ -591,6 +611,10 @@ _HTML_METRICS = """\
         <tr><td class="label">Reserv</td><td class="value" id="reserve">{reserve}</td></tr>
         <tr><td class="label">Startstatus</td><td class="value" id="boot_status">{boot_status}</td></tr>
         <tr><td class="label">OTA</td><td class="value" id="ota_status">{ota_status}</td></tr>
+        <tr><td class="label">Senaste OTA-kontroll</td><td class="value" id="ota_last">{ota_last}</td></tr>
+        <tr><td class="label">Senast verifierad version på GitHub</td><td class="value" id="ota_remote">{ota_remote}</td></tr>
+        <tr><td class="label">Nästa automatiska kontroll</td><td class="value" id="ota_next">{ota_next}</td></tr>
+        <tr><td class="label">Senast bekräftad installation sedan start</td><td class="value" id="ota_install">{ota_install}</td></tr>
         <tr><td class="label">WiFi</td><td class="value" id="wifi_status">{wifi_status}</td></tr>
         <tr><td class="label">Klocka</td><td class="value" id="clock_status">{clock_status}</td></tr>
     </tbody></table>
@@ -680,6 +704,10 @@ _HTML_ADMIN = """\
           setText("reserve", d.reserve);
           setText("boot_status", d.boot_status);
           setText("ota_status", d.ota_status);
+          setText("ota_last", d.ota_last);
+          setText("ota_remote", d.ota_remote);
+          setText("ota_next", d.ota_next);
+          setText("ota_install", d.ota_install);
           setText("wifi_status", d.wifi_status);
           setText("clock_status", d.clock_status);
 
