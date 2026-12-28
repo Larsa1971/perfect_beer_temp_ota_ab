@@ -64,3 +64,7 @@ Manuell minnesstädning sker normalt var femte sekund och inför OTA, dygnsloggn
 ## Version 17
 
 Under System och uppdatering visas senaste kontrollen, senast verifierad version i GitHub-kanalen, nästa planerade kontroll och tidpunkten då en provstart bekräftades. Uppgifterna finns i RAM och kan saknas efter omstart eller före tidssynkronisering. Vid en nyare version hämtar startmodulen själv det signerade manifestet igen innan installation. Installera startkoden för version 16 via USB först.
+
+## Version 18
+
+Webb- och displaykoden är uppdelad i mindre filer. Från version 18 hämtas manifest och signatur en gång per kontroll. Paketet mellanlagras i den reserverade katalogen `/ota-download` och kontrolleras av den befintliga installationsmodulen. Katalogen rensas vid nästa start. Använd den inte för egna filer. Hämtningen väntar på nya temperaturprov mellan filerna och avbryts om kylning startar. Enstaka HTTPS-anrop och den lokala verifieringen kan fortfarande pausa mätningarna. Uppdateringen *till* version 18 använder den tidigare versionens hämtare.

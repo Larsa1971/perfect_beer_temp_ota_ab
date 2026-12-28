@@ -70,7 +70,15 @@ async def page(reader,writer,request,length):
         if k=='wifi':
             prefix = '<details><summary>Avancerat</summary>'
         val = web.html_escape(values[k])
-        if k in ('blink','auto_ota','logging'):
+        if k=='ota':
+            control = '<select name="ota">'
+            for minutes in st.OTA_MINUTES:
+                hours = minutes//60
+                control += '<option value="%d"%s>%d %s</option>' % (
+                    minutes,' selected' if minutes==values[k] else '',hours,
+                    'timme' if hours==1 else 'timmar')
+            control += '</select>'
+        elif k in ('blink','auto_ota','logging'):
             control = '<select name="%s"><option value="0">Av</option><option value="1"%s>På</option></select>' % (k,' selected' if values[k] else '')
         else:
             if k=='name':

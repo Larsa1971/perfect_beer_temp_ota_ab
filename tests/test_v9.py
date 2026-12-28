@@ -35,12 +35,12 @@ class Preferences(unittest.TestCase):
         self.assertFalse(self.file.exists())
 
     def test_live_and_restart(self):
-        st.save(dict(st.current,hours=2,off=240,low_max=28.2,gc=4,ota=90))
+        st.save(dict(st.current,hours=2,off=240,low_max=28.2,gc=4,ota=360))
         self.assertEqual(st.cfg.MAXLEN,10800)
         self.assertEqual(st.cfg.MIN_OFF_MS,240000)
         self.assertEqual(st.cfg.LOW_TEMP_MAX,28.2)
         self.assertEqual(st.memory_stats.INTERVAL_MS,4000)
-        self.assertEqual(st.config.OTA_INTERVAL_MS,5400000)
+        self.assertEqual(st.config.OTA_INTERVAL_MS,21600000)
         st.load(self.old)
         self.assertEqual(st.cfg.MAXLEN,3600)
         self.assertEqual(st.cfg.MAX_TIME,'2h')

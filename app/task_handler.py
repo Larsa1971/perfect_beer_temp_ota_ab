@@ -75,7 +75,15 @@ def slot_info(ctx):
     system.update(version=version, slot=ctx.slot, reserve=label,
                   boot_status='Provstart' if ctx.trial else 'Bekräftad')
 
+ota_phase = 'Kontroll'
+
 def ota_error(exc):
+    if isinstance(exc,MemoryError):
+        return 'Otillräckligt RAM'
+    if isinstance(exc,SyntaxError):
+        return 'Syntaxfel i paket'
+    if type(exc).__name__=='Interrupted':
+        return str(exc)
     msg = str(exc)
     if '404' in msg:
         return 'HTTP 404: OTA-fil saknas'
@@ -87,6 +95,12 @@ def ota_error(exc):
         return 'För lite lagring'
     if '110' in msg or 'deadline' in msg:
         return 'Tidsgräns överskriden'
+    if 'file integrity' in msg:
+        return 'Filkontroll misslyckades'
+    if 'truncated' in msg:
+        return 'Ofullständig fil'
+    if isinstance(exc,OSError) and exc.args and isinstance(exc.args[0],int):
+        return 'Nätverks- eller filfel %d' % exc.args[0]
     if isinstance(exc, ValueError):
         return 'Paketet avvisades'
     return 'Hämtning misslyckades'

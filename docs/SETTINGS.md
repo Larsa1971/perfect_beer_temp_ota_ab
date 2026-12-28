@@ -14,7 +14,7 @@ Gå till **Administration → Inställningar** eller öppna `/settings`. Använd
 | Bredd | 700 px | 320–1600 px |
 | WiFi-kontroll | 3 s | 1–60 s |
 | Tidssynkronisering | 24 h | 1–168 h |
-| OTA-kontroll | 60 min | 5–1440 min |
+| OTA-kontroll | 1 timme | 1, 6, 12 eller 24 timmar |
 | Manuell GC | 5 s | 2–10 s |
 
 Från version 11 jämförs stopp och start separat. HIGH stopp ≤ LOW stopp och HIGH start ≤ LOW start. Larmet är oberoende. Välj stopp under start för respektive läge så att regleringen har hysteres. HIGH väljs fortfarande med den fysiska knappen. Temperaturgränserna gäller vid nästa mätning. Kontrollera alltid verklig kompressors minsta vilotid och tillåtna temperaturer innan den ansluts. Gränsen 180 s är preliminär.
@@ -66,3 +66,7 @@ WiFi och NTP fördubblar väntan efter fel. NTP väntar högst 300 s. Manuell OT
 I /settings.json behålls schema 1 och values. Objektet advanced tillkommer vid sparande. Version 15 ignorerar advanced och tar bort det om man sparar där. Vid nästa uppgradering används då standardvärden för de nya valen.
 
 Vid USB-installation uppdateras /config_hw.py först med RECOVERY_GPIO (GP22). /config.py importerar värdet som RECOVERY_PIN för kompatibilitet. /secret.py behöver bara WIFI_SSID, WIFI_PASSWORD och WEB_PASSWORD. Uppdatera även /ota/boot.py via USB före version 16. Den frigör minne efter signaturkontrollen så att displayens bildbuffert får plats. Rotfilerna ingår inte i OTA-paketet. Webbsidans namn och bredd finns i /settings.json.
+
+## Version 18
+
+OTA-kontroll väljs i timmar. Filen lagrar fortfarande minuter för kompatibilitet med version 17. Äldre mellanvärden avrundas vid inläsning uppåt till närmaste val. Ett sparat intervall på 90 minuter blir alltså 6 timmar. Automatisk OTA kan stängas av separat. Startkontrollen och den manuella kontrollen finns kvar.

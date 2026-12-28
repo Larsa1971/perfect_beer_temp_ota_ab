@@ -41,27 +41,19 @@ def healthy(now, health, valid):
     return valid and all(name in health and 0 <= time.ticks_diff(now, health[name]) < 5000
                          for name in ('temperature', 'display', 'energy'))
 
-def check_channel(ctx):
-    # The installed supervisor returns only a boolean. Read the signed channel
-    # for display and leave all installations to its normal validation path.
-    from ota.http import GitHub
-    from ota.integrity import manifest, MAX_MANIFEST
-    import sys, trust
-    client = GitHub(config,ctx.feed)
-    raw = client.get('channel/manifest.json',MAX_MANIFEST)
-    sig = client.get('channel/manifest.sig',512)
-    version = manifest(raw,sig,trust.PUBLIC_KEY,runtime=sys.implementation.version)['version']
-    tasks.system['ota_remote'] = 'v%d' % version
-    if version > ctx.state['floor']:
-        del raw, sig, client
-        memory_stats.collect('OTA')
-        ctx.check_update()
-
 async def main(ctx):
     import controller as c
     import time_handler
     import web_server
     import wifi_manager
+    # A reset after installation can leave the temporary download behind.
+    try:
+        import os
+        os.stat('/ota-download/.pico-stage')
+        import channel
+        channel.clear_stage()
+    except OSError:
+        pass
     eventlog.start(ctx, time_handler, tasks.machine)
     tasks.slot_info(ctx)
     tasks.start('temperature', c.read_temperature)
@@ -111,20 +103,27 @@ async def main(ctx):
                 tasks.status = 'Väntar på mätdata'
             elif c.drive.mode != 'OFF':
                 tasks.status = 'Väntar på kylstopp'
-        # The synchronous download pauses asyncio. Never start under load.
+        # Individual HTTPS calls pause asyncio. Never start under load.
         if (not ctx.trial and ok and c.drive.mode == 'OFF' and c.wlan.isconnected()
                 and check_due):
             eventlog.event('OTA manuell kontroll' if tasks.requested else 'OTA automatisk kontroll')
             eventlog.flush(True)
             tasks.requested = False
             try:
+                tasks.ota_phase = 'Kontroll'
                 tasks.status = 'Kontrollerar'
                 memory_stats.collect('OTA')
-                check_channel(ctx)
+                import channel
+                await channel.check(ctx,c)
                 tasks.status = 'Ingen ny version'
             except Exception as exc:
-                tasks.status = tasks.ota_error(exc)
+                tasks.status = tasks.ota_phase + ': ' + tasks.ota_error(exc)
                 print('OTA:', repr(exc))
+            # A synchronous request can still exceed the sensor deadline.
+            stamp = tasks.HEALTH.get('temperature')
+            if stamp is not None and time.ticks_diff(time.ticks_ms(),stamp)>=5000:
+                c.sensor_fault('Mätning försenad - OFF')
+            memory_stats.collect('Efter OTA')
             tasks.check_time = time_handler.uptime_ms()//1000
             eventlog.event('OTA: '+tasks.status)
             tasks.slot_info(ctx)

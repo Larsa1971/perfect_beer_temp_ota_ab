@@ -74,7 +74,7 @@ class Control(unittest.TestCase):
             with self.assertRaises(ValueError):
                 web.safe_join_data('../secret.py')
             with patch.object(web.cfg,'WEB_NAME','test'), patch.object(web, 'get_ram_kb',return_value=(0,0)), patch.object(web,'get_start_time_str',return_value=''), patch.object(web,'get_uptime',return_value=''), patch.object(web,'get_tasks_status',return_value=[]):
-                self.assertIn('test',web._HTML_HEAD_AND_BODY_1.format(**web._build_status_values()))
+                self.assertIn('test',__import__("status_head")._HTML_HEAD_AND_BODY_1.format(**web._build_status_values()))
             async def post(body):
                 reader = asyncio.StreamReader()
                 reader.feed_data(b'POST /ota HTTP/1.1\r\nContent-Length: %d\r\n\r\n'%len(body)+body)

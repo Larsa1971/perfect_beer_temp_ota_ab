@@ -9,6 +9,7 @@ import eventlog
 
 PATH = '/settings.json'
 # key, label, lower and upper inclusive limits. Temperature steps are 0.1 C.
+OTA_MINUTES = (60,360,720,1440)
 fields = (
  ('low_min','LOW stopp (°C)',-55,84),
  ('low_max','LOW start (°C)',-55,84),
@@ -22,7 +23,7 @@ fields = (
  ('width','Bredd (px)',320,1600),
  ('wifi','WiFi-kontroll (s)',1,60),
  ('ntp','Tidssynkronisering (h)',1,168),
- ('ota','OTA-kontroll (min)',5,1440),
+ ('ota','OTA-kontroll',5,1440),
  ('gc','Minnesstädning (s)',2,10))
 advanced = dict(sample=cfg.SAMPLE_MS//1000,wifi_retry=cfg.WIFI_RETRY_S,
  ntp_retry=cfg.NTP_RETRY_S,auto_ota=int(cfg.AUTO_OTA),
@@ -73,6 +74,8 @@ def validate(data, form=False):
                     raise ValueError()
         except (ValueError,TypeError,AttributeError,OverflowError):
             raise ValueError('Ogiltigt värde för '+label)
+        if key == 'ota' and v not in OTA_MINUTES:
+            raise ValueError('Välj 1, 6, 12 eller 24 timmar.')
         result[key] = v
     if result['high_min'] > result['low_min']:
         raise ValueError('Kräver HIGH stopp ≤ LOW stopp.')
@@ -125,6 +128,10 @@ def read(path):
         if key in data or key not in extra:
             raise ValueError('Format')
         data[key] = extra[key]
+    # Older firmware accepted any whole number from 5 to 1440 minutes.
+    minutes = data.get('ota')
+    if type(minutes)==int and 5 <= minutes <= 1440:
+        data['ota'] = next(m for m in OTA_MINUTES if m >= minutes)
     return validate(data)
 
 def write_settings(path,d):
