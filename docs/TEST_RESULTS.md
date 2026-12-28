@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: Copyright (C) 2026 Lars Lindqvist
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
 # Lokal verifiering
 
 På Mac med CPython 3.15.2 och OpenSSL 4.1.0 kördes `sh tools/precommit.sh`. 32 tester godkändes inklusive mallens 24 tester. Python-filerna syntaxkontrollerades med compileall.

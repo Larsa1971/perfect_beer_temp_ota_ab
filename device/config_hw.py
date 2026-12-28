@@ -1,3 +1,7 @@
+#!/usr/bin/env micropython
+# SPDX-FileCopyrightText: Copyright (C) 2026 Lars Lindqvist
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 # v15 checks every *_PIN against recovery during rollback.
 RECOVERY_GPIO = 22
 ONEWIRE_PIN = 28

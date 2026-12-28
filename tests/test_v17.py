@@ -1,3 +1,7 @@
+#!/usr/bin/env python3
+# SPDX-FileCopyrightText: Copyright (C) 2026 Lars Lindqvist
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 import unittest
 from unittest.mock import patch,Mock
 import test_v10

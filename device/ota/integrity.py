@@ -1,3 +1,7 @@
+#!/usr/bin/env micropython
+# SPDX-FileCopyrightText: Copyright (C) 2026 Lars Lindqvist
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 """Small strict RSA-2048 PKCS#1 v1.5/SHA-256 verifier; no private key on board."""
 import hashlib
 import binascii

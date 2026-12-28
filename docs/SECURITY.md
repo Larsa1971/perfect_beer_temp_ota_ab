@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: Copyright (C) 2026 Lars Lindqvist
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
 # Säkerhetsmodell
 
 ## Vad signeras?
@@ -25,7 +30,7 @@ En angripare som ändrar GitHub-filer, payload eller trafik kan inte få godtyck
 
 ## Nyckelhantering och publicering
 
-Generera egna nycklar; ingen demo-privatnyckel följer med. Håll signering utanför PR/obetrodda CI-jobb. Skicka aldrig `keys/`, `secret.py`, USB-image till OTA-branchen. Tillför ny publik signeringsnyckel via betrodd USB-provisionering; OTA-rotation stöds inte.
+Generera egna nycklar för en ny kanal. Behåll den befintliga verifieringsnyckeln för en befintlig kanal. Håll signering utanför PR/obetrodda CI-jobb. Skicka aldrig `keys/`, `secret.py`, USB-image till OTA-branchen. Tillför ny publik signeringsnyckel via betrodd USB-provisionering; OTA-rotation stöds inte.
 
 Releasefiler under `releases/<manifest-sha256>/` ska aldrig ändras. Publicera payload och channel i samma commit. GitHub raw använder inte ett transaktionellt snapshot över flera HTTP-anrop; signatur/hashfel vid cacheblandning avvisar uppdateringen säkert. Protokollet använder publik raw-branch, inte GitHub Release-assets och inga redirectkedjor. Om GitHub ändrar framing till exempelvis chunked krävs en granskad klientändring.
 

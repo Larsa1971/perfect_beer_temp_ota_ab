@@ -1,3 +1,7 @@
+#!/usr/bin/env micropython
+# SPDX-FileCopyrightText: Copyright (C) 2026 Lars Lindqvist
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 """Hardware and user interface, loaded only during selftest."""
 from picographics import PicoGraphics, DISPLAY_PICO_DISPLAY_2
 import uasyncio as asyncio

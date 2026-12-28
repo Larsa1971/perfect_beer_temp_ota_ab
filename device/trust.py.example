@@ -1,2 +1,6 @@
+#!/usr/bin/env micropython
+# SPDX-FileCopyrightText: Copyright (C) 2026 Lars Lindqvist
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 # Public verification key; private key remains on signing host.
 PUBLIC_KEY = {'n': 'xxx', 'e': 65537}

@@ -1,3 +1,7 @@
+#!/usr/bin/env micropython
+# SPDX-FileCopyrightText: Copyright (C) 2026 Lars Lindqvist
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 import os
 from ota.integrity import manifest, verify_slot, MAX_MANIFEST, digest
 from ota.storage import mkdir, parents, remove_tree, sync

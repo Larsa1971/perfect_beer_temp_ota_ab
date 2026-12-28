@@ -1,3 +1,7 @@
+#!/usr/bin/env micropython
+# SPDX-FileCopyrightText: Copyright (C) 2026 Lars Lindqvist
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 """Factory values. Runtime settings are loaded before controller startup."""
 LOW_TEMP_MIN = 27
 LOW_TEMP_MAX = 28
@@ -9,7 +13,7 @@ HOURS = 6
 MAXLEN = HOURS * 3600000 // SAMPLE_MS
 MAX_TIME = str(HOURS) + 'h'
 MAX_BLINK = False
-# Provisional lower bound. Verify against the compressor specification.
+# Owner verified the 180 s minimum against this compressor’s datasheet.
 MIN_OFF_MS = 180000
 CHECK_INTERVAL_WIFI = 3
 TIME_SYNC_REPEAT = 24

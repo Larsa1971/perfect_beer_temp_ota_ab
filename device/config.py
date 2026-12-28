@@ -1,3 +1,7 @@
+#!/usr/bin/env micropython
+# SPDX-FileCopyrightText: Copyright (C) 2026 Lars Lindqvist
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 GITHUB_OWNER = 'Larsa1971'
 GITHUB_REPO = 'perfect_beer_temp_ota_ab'
 GITHUB_REF = 'ota'  # dedicated public branch, flat branch name

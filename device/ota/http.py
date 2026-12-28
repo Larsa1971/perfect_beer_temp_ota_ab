@@ -1,3 +1,7 @@
+#!/usr/bin/env micropython
+# SPDX-FileCopyrightText: Copyright (C) 2026 Lars Lindqvist
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 """Bounded HTTP/1.0 over TLS without CA verification, raw.githubusercontent.com only.
 No redirects, chunking, gzip or credentials. Fail closed on unsupported framing.
 """

@@ -1,4 +1,9 @@
-# Inställningar från version 9
+<!--
+SPDX-FileCopyrightText: Copyright (C) 2026 Lars Lindqvist
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
+# Inställningar
 
 Gå till **Administration → Inställningar** eller öppna `/settings`. Använd ett betrott lokalt nät. Status och inställningar kan läsas utan inloggning. Ändringar kräver WEB_PASSWORD och en aktuell formulärversion. HTTP är okrypterat. Ladda om sidan om någon annan har sparat eller kortet har startat om.
 
@@ -17,28 +22,28 @@ Gå till **Administration → Inställningar** eller öppna `/settings`. Använd
 | OTA-kontroll | 12 timmar | 1, 6, 12 eller 24 timmar |
 | Manuell GC | 3 s | 2–10 s |
 
-Från version 11 jämförs stopp och start separat. HIGH stopp ≤ LOW stopp och HIGH start ≤ LOW start. Larmet är oberoende. Välj stopp under start för respektive läge så att regleringen har hysteres. HIGH väljs fortfarande med den fysiska knappen. Temperaturgränserna gäller vid nästa mätning. Kontrollera alltid verklig kompressors minsta vilotid och tillåtna temperaturer innan den ansluts. Ägaren har verifierat 180 s mot databladet för den aktuella kompressorn.
+Här jämförs stopp och start separat. HIGH stopp ≤ LOW stopp och HIGH start ≤ LOW start. Larmet är oberoende. Välj stopp under start för respektive läge så att regleringen har hysteres. HIGH väljs fortfarande med den fysiska knappen. Temperaturgränserna gäller vid nästa mätning. Kontrollera alltid verklig kompressors minsta vilotid och tillåtna temperaturer innan den ansluts. Ägaren har verifierat 180 s mot databladet för den aktuella kompressorn.
 
-Från version 19 gäller 12 timmar och 3 sekunder vid nyinstallation eller återställning till standard. Sparade intervall behålls vid OTA.
+Som standard gäller 12 timmar och 3 sekunder vid nyinstallation eller återställning till standard. Sparade intervall behålls vid OTA.
 
 Byt historiklängd genom att spara och sedan välja **Inställningar → Avancerat → Starta om → Bekräfta omstart** när det är lämpligt. Omstart tömmer historiken i RAM. Övriga val kräver ingen omstart. Uppdatera en redan öppen statussida för att se nytt namn eller ny bredd.
 
-## Webbpanelen från version 10
+## Webbpanelen
 
 Under **Daglig statistik** anger du lösenordet för radering, väljer filens raderingslänk och bekräftar. Läsning och nedladdning kräver inget lösenord.
 
 Under **Inställningar → Avancerat** finns ett separat lösenordsfält för OTA och omstart. Åtgärderna sparar inga ändringar i inställningsformuläret. **Starta OTA-uppdatering** köar en kontroll när WiFi, mätdata och kylstopp tillåter det. Följ resultatet under **System och uppdatering** på statussidan. HTTP 404 betyder att den efterfrågade filen saknas.
 
-## Filer och uppgradering
+## Filer på kortet
 
-- `device/config_hw.py` placeras som `/config_hw.py` på kortet. Enheter med version 8 eller äldre behöver denna fil via USB innan version 9 kan starta. GP11 och GP0 måste matcha säkerhetsutgångarna i boot.py. Behåll gamla WEB_NAME och WEB_BREDD i secret.py så länge version 8 behövs som reserv.
+- `device/config_hw.py` placeras som `/config_hw.py` på kortet. GP11 och GP0 måste matcha säkerhetsutgångarna i boot.py.
 - `device/config.py` styr uppstart och OTA. `device/secret.py` innehåller lokala inloggningsuppgifter. `device/trust.py` innehåller verifieringsnyckeln.
 - `app/app_config.py` innehåller grundvärden. `app/settings.py` hanterar validering och lagring. `app/preferences.py` visar webbformuläret.
 - `/settings.json` ligger utanför appens två platser. Formatet har schema 1 och ett objekt values. Oförändrade val kräver normalt ingen skrivning. Appen läser tillbaka den temporära filen före namnbyte. Vid läsfel används i första hand `/settings.json.bak`, därefter standardvärden med äldre webbnamn och bredd om de finns. Okända schemaversioner skrivskyddas.
-- Version 8 ignorerar filen och använder sina egna värden vid rollback. Kontrollera därför gränserna även i reservversionen. Säkerhetskopiera inställningsfilerna separat före ominstallation av hela filsystemet.
+- Säkerhetskopiera inställningsfilerna separat före ominstallation.
 - **Återställ** sparar fabriksinställningarna inklusive standardnamnet Perfect Beer Temp. Lösenord och hårdvarukonfiguration påverkas inte.
 
-## Händelseloggar från version 15
+## Händelseloggar
 
 Öppna **Inställningar → Händelseloggar** eller gå till `/settings#loggar`. Klicka på ett filnamn för att läsa det i en ny flik. Välj **Ladda ner** för att spara filen. Öppna **Radera** vid rätt fil, ange webblösenordet och bekräfta. Radering går inte att ångra. Om dagens fil tas bort kan nästa händelse skapa den igen. Läsning och nedladdning är öppna på det lokala nätet. Använd ett betrott nät eftersom HTTP är okrypterat.
 
@@ -48,9 +53,9 @@ Loggen innehåller uppstart, återställningsorsak enligt kortet, webbegärd oms
 
 På testkortet rapporterar även planerad omstart via webben återställningsorsaken watchdog. Läs raden före start för att skilja en webbegäran från en oväntad omstart. En watchdog-rad ensam bevisar ingen krasch.
 
-Version 15 kräver en engångsuppdatering av `/ota/boot.py` via USB för rollback-markeringen. Startkoden skriver `/log/rollback.txt` vid återgång. Om reservappen är äldre än v15 får man läsa markeringen via USB eller vänta tills en loggkunnig version körs igen. Tidpunkten i dygnsloggen anger när markeringen lästes.
+Startkoden skriver `/log/rollback.txt` vid återgång. Tidpunkten i dygnsloggen anger när markeringen lästes.
 
-## Version 16
+## Avancerat
 
 Under Avancerat kan du ändra följande värden.
 
@@ -65,10 +70,8 @@ Under Avancerat kan du ändra följande värden.
 
 WiFi och NTP fördubblar väntan efter fel. NTP väntar högst 300 s. Manuell OTA är tillgänglig även med automatiken av. Avstängd loggning pausar automatisk rensning och tömmer loggkön. Startkodens rollback-markering är oberoende. Kortare lagring kan radera äldre loggar vid nästa rensning. Dygnsstatistik påverkas inte.
 
-I /settings.json behålls schema 1 och values. Objektet advanced tillkommer vid sparande. Version 15 ignorerar advanced och tar bort det om man sparar där. Vid nästa uppgradering används då standardvärden för de nya valen.
+I `/settings.json` lagras grundval i `values` och avancerade val i `advanced`. Webbsidans namn och bredd sparas här. WiFi-uppgifter och webblösenord finns i `/secret.py`.
 
-Vid USB-installation uppdateras /config_hw.py först med RECOVERY_GPIO (GP22). /config.py importerar värdet som RECOVERY_PIN för kompatibilitet. /secret.py behöver bara WIFI_SSID, WIFI_PASSWORD och WEB_PASSWORD. Uppdatera även /ota/boot.py via USB före version 16. Den frigör minne efter signaturkontrollen så att displayens bildbuffert får plats. Rotfilerna ingår inte i OTA-paketet. Webbsidans namn och bredd finns i /settings.json.
+## OTA-intervall
 
-## Version 18
-
-OTA-kontroll väljs i timmar. Filen lagrar fortfarande minuter för kompatibilitet med version 17. Äldre mellanvärden avrundas vid inläsning uppåt till närmaste val. Ett sparat intervall på 90 minuter blir alltså 6 timmar. Automatisk OTA kan stängas av separat. Startkontrollen och den manuella kontrollen finns kvar.
+Välj 1, 6, 12 eller 24 timmar. Filen lagrar intervallet i minuter. Äldre mellanvärden avrundas uppåt till närmaste val. Den automatiska kontrollen sker efter start och därefter med valt intervall när automatiken är på.

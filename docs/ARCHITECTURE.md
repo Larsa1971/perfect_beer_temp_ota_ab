@@ -1,15 +1,23 @@
+<!--
+SPDX-FileCopyrightText: Copyright (C) 2026 Lars Lindqvist
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
 # Arkitektur och avbrottspunkter
 
 MicroPython kör rotens `boot.py` och `main.py`. Supervisorn kontrollerar servicebygel, läser status, markerar provförsök och verifierar vald slot före import. `sys.path` pekas till vald slot. Appen körs med fulla MicroPython-rättigheter; detta är ingen sandbox.
 
 ```text
 /boot.py, /main.py, /ota/        betrodd, USB-underhållen supervisor
-/config.py, /secret.py          lokala inställningar
+/config.py, /config_hw.py, /secret.py          lokala inställningar
 /trust.py                       publik signeringsnyckel
 /ota-state/state0.json           alternerande status + SHA-256
 /ota-state/state1.json
 /slots/A/manifest.json + .sig + appfiler
-/slots/B/manifest.json + .sig + appfiler
+/slots/B/                        tom vid installation, nästa app vid OTA
+/settings.json                   sparade val efter ändring
+/data/, /log/                    dygnsstatistik och händelser
+/ota-download/                   tillfälliga OTA-filer
 ```
 
 ## Tillstånd
@@ -45,3 +53,15 @@ Högst 32 filer, 64 KiB/fil, 256 KiB totalt och 12 KiB manifest. Alla filer mås
 Nedladdning streamas i 1024-byteblock. Socket-timeout är 3 s, body-deadline 30 s per fil. DNS/TLS/headers kan ändå blockera och watchdogens 8 s ger yttersta återstart. WDT får bara mat mellan steg/block; om en firmwarefunktion blockerar för länge kan en fungerande uppdatering därför misslyckas. Avsiktligt ingen bakgrundstimer som matar WDT vid låsning. TLS/framing-/nätverksfel fångas av appen och nästa kontroll sker vid nästa intervall; pågående trial gör ingen OTA.
 
 Enhetsverifiering kan inte bevisa att alla kodvägar fungerar, att imports finns eller att hårdvara fungerar. Självtest och observation kompletterar syntaxkontroll. Behov av native-moduler måste provisioneras via firmware/USB.
+
+## Appkontrakt och självtest före commit
+
+`app_main.selftest(ctx)` ska returnera exakt `True`. Kontrollera här exempelvis givarnas ID, nödvändiga importer, lagring och att utgångar kan hållas säkra. Undvik farliga sidoeffekter. Importer ska vara snabba och utan sidoeffekter.
+
+`app_main.run(ctx)` kör huvudloopen och returnerar aldrig. Den ska:
+
+- Anropa `ctx.feed()` efter meningsfulla hälsokontroller, oftare än watchdogens 8 s.
+- Under provstart anropa `ctx.confirm()` först efter verkligt fungerande periferienheter och minst `CONFIRM_AFTER_MS`.
+- Anropa `ctx.check_update()` bara när appen är bekräftad och har nätverk/klocka.
+
+Självtestet körs på en ren omstart i kandidatens slot, innan OTA-commit. En misslyckad kandidat importeras aldrig in i den gamla appens process. Kompilering testar syntax, inte korrekt runtime-beteende.

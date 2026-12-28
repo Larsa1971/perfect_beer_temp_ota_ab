@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: Copyright (C) 2026 Lars Lindqvist
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
 # Testprotokoll och ärlig verifieringsnivå
 
 Hosttester kör den verkliga signatur-, manifest-, lagrings- och uppdateringskoden under CPython, med filsystem/transport på datorn. De ersätter inte MicroPython på RP2350. De medföljande leveransresultaten finns i TEST_RESULTS.md.
@@ -10,9 +15,9 @@ Notera kortrevision, firmware-UF2-version/hash, `sys.implementation`, `os.uname(
 |---|---|
 | `device_probe.py` i GP22-serviceläge | Bigint/signatur, samtliga slot-A-hashar och MicroPython-kompilering fungerar, självtest True |
 | Kallstart av provisionerad A | Temperaturstyrningen kör och nätverksfel hindrar inte lokalfunktionen |
-| Giltig version 2 | B staged, trial, självtest och explicit commit; A blir previous |
-| Version 3 som kastar i selftest | Automatisk reset och B återgår som aktiv; version 3 provas inte igen |
-| Version 4 med oändlig loop i selftest, utan feed | Hårdvaru-WDT reset; gammal active startar |
+| Ny giltig kandidat | B staged, trial, självtest och explicit commit; A blir previous |
+| Nästa kandidat ger undantag i selftest | Automatisk reset och B återgår som aktiv; kandidaten provas inte igen |
+| Ny kandidat med oändlig loop i selftest, utan feed | Hårdvaru-WDT reset; gammal active startar |
 | Kandidat som feedar utan confirm | Context återställer efter TRIAL_TIMEOUT_MS; rollback |
 | Modifierad fil/signatur | Avvisas före aktivering |
 | Giltigt signerat fel board/runtime/path | Avvisas före slotbyte |

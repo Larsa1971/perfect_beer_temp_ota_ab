@@ -1,3 +1,7 @@
+#!/usr/bin/env micropython
+# SPDX-FileCopyrightText: Copyright (C) 2026 Lars Lindqvist
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 """Fixed-size DS18B20 history. Store sixteenths of a degree, offset by 55 C."""
 class History:
     def __init__(self, capacity):
