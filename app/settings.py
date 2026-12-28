@@ -39,7 +39,7 @@ defaults = dict(low_min=cfg.LOW_TEMP_MIN,low_max=cfg.LOW_TEMP_MAX,
  high_min=cfg.HIGH_TEMP_MIN,high_max=cfg.HIGH_TEMP_MAX,alarm=cfg.HIGH_TEMP_ALARM,
  off=cfg.MIN_OFF_MS//1000,hours=cfg.HOURS,blink=int(cfg.MAX_BLINK),
  name=cfg.WEB_NAME,width=cfg.WEB_BREDD,wifi=cfg.CHECK_INTERVAL_WIFI,
- ntp=cfg.TIME_SYNC_REPEAT,ota=config.OTA_INTERVAL_MS//60000,gc=cfg.GC_SECONDS)
+ ntp=cfg.TIME_SYNC_REPEAT,ota=cfg.OTA_MINUTES_DEFAULT,gc=cfg.GC_SECONDS)
 defaults.update(advanced)
 current = defaults.copy()
 revision = 0

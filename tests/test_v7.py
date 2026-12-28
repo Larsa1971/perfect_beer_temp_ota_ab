@@ -58,9 +58,9 @@ class V7(unittest.TestCase):
     def test_gc(self):
         m=self.c.memory_stats
         with patch.object(m,'_last',0),patch.object(gc,'collect') as collect,patch.object(gc,'mem_free',side_effect=[95000,81000,80000,120000]),patch.object(time,'ticks_us',side_effect=[10,70]):
-            m.poll(4999)
+            m.poll(m.INTERVAL_MS-1)
             collect.assert_not_called()
-            m.poll(5000)
+            m.poll(m.INTERVAL_MS)
             collect.assert_called_once()
             self.assertEqual(m.stats['gc_freed'],40000)
             self.assertEqual(m.stats['gc_us'],60)

@@ -11,6 +11,12 @@ import settings as st
 class Options(unittest.TestCase):
     setUp = test_v9.Preferences.setUp
 
+    def test_v19_defaults_and_saved(self):
+        self.assertEqual(tuple(st.defaults[k] for k in ('ota','gc','off')), (720,3,180))
+        st.write_settings(st.PATH,dict(st.current,ota=60,gc=5))
+        st.load(self.old)
+        self.assertEqual((st.config.OTA_INTERVAL_MS,st.memory_stats.INTERVAL_MS),(3600000,5000))
+
     def test_allowed(self):
         for minutes in (60,360,720,1440):
             st.save(dict(st.current,ota=minutes))
@@ -30,7 +36,7 @@ class Options(unittest.TestCase):
         self.addCleanup(page.doCleanups)
         options=page.request('/settings').split('<select name="ota">')[1].split('</select>')[0]
         self.assertEqual(options.count('<option'),4)
-        self.assertIn('value="60" selected>1 timme',options)
+        self.assertIn('value="720" selected>12 timmar',options)
         for h in (6,12,24):
             self.assertIn('>%d timmar'%h,options)
 

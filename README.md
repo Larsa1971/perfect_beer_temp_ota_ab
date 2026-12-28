@@ -24,7 +24,7 @@ Appen styr två kompressorutgångar, visar temperatur och energistatistik, spara
 | LOW stopp / start | 27 / 28 °C |
 | HIGH stopp / gräns för övergång | 26,5 / 27,5 °C |
 | Temperaturlarm | 29 °C |
-| Startspärr efter boot och stopp | 180 s, preliminärt värde |
+| Startspärr efter boot och stopp | 180 s, verifierat av ägaren mot kompressorns datablad |
 | LOW / HIGH | GP11 / GP0, aktiv hög |
 | DS18B20 / INA260 | GP28 / SDA GP26 och SCL GP27 |
 | Knappar / bakljus / RGB | GP12–15 / GP20 / GP6–8 |
@@ -38,7 +38,7 @@ GP12 begär HIGH medan LOW kör och temperaturen är minst 27,5 °C. Detta är e
 - `app/app_main.py` sköter provstart, övervakning och OTA. `app/compressor.py` styr utgångarna. `app/app_config.py` har temperaturer och tidsgränser.
 - `app/controller.py` samlar givare, display, statistik och energi. Nätverk, tid, webb och övervakning har egna moduler. GP15 visar lokal version och senaste OTA-status.
 - OTA byter hela appen mellan A och B på samma filsystem. En provstart kräver färska temperatur-, display- och energisignaler i minst tio sekunder. Efter en misslyckad provstart väljs tidigare app vid omstart. Första USB-installationen saknar reservversion.
-- OTA kontrolleras automatiskt efter uppstart och därefter varje timme eller på begäran från webbpanelen. Kontrollen väntar på WiFi, fungerande mätning och avstängd kompressor. En synkron nedladdning pausar mätningar och kan fördröja kylstart. Kontinuerlig kylning kan skjuta upp OTA på obestämd tid.
+- OTA kontrolleras automatiskt efter uppstart och därefter som standard var tolfte timme eller på begäran från webbpanelen. Kontrollen väntar på WiFi, fungerande mätning och avstängd kompressor. En synkron nedladdning pausar mätningar och kan fördröja kylstart. Kontinuerlig kylning kan skjuta upp OTA på obestämd tid.
 - OTA använder signerat manifest och filhashar. Mallens TLS-klient verifierar inte servercertifikatet. Läs [säkerhetsmodellen](docs/SECURITY.md) och [arkitekturen](docs/ARCHITECTURE.md).
 
 Privata nycklar, `device/secret.py`, den lokala verifieringsnyckeln och USB-byggen ligger utanför Git. Lägg aldrig hemligheter i `app/`. [Testresultat](docs/TEST_RESULTS.md) · [Felsökning](docs/TROUBLESHOOTING.md)
@@ -57,7 +57,7 @@ Displayens Free visar ledigt RAM vid senaste skärmuppdateringen. GC visar ledig
 
 Dygnsbytet sparar kompressorns sekunder tillsammans med energivärdena. Gårdagens räknare visas i webbpanelen och återställs vid omstart. Senaste styrfel skiljer på givarfel, minnesfel och programfel. Vid fel i mätloopen stängs båda utgångarna av.
 
-Manuell minnesstädning sker normalt var femte sekund och inför OTA, dygnsloggning och generering av hela HTML-sidan. Vid mindre än 64 KiB ledigt RAM görs en extra kontroll med minst en sekund mellan lågminnesstädningarna. MicroPythons automatiska städning är kvar. Statistiken gäller manuella körningar. Lägsta fria RAM är lägsta observerade värde sedan appstart. Jämför gc_after i byte med tidigare versioners mätningar efter städning. Webbpanelens aktuella minne kan variera mellan körningarna.
+Manuell minnesstädning sker normalt var tredje sekund och inför OTA, dygnsloggning och generering av hela HTML-sidan. Vid mindre än 64 KiB ledigt RAM görs en extra kontroll med minst en sekund mellan lågminnesstädningarna. MicroPythons automatiska städning är kvar. Statistiken gäller manuella körningar. Lägsta fria RAM är lägsta observerade värde sedan appstart. Jämför gc_after i byte med tidigare versioners mätningar efter städning. Webbpanelens aktuella minne kan variera mellan körningarna.
 
  Se [protokollet](docs/TEST_RESULTS.md) för omfattning och begränsningar.
 

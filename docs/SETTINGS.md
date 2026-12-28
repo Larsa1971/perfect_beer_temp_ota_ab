@@ -14,10 +14,12 @@ Gå till **Administration → Inställningar** eller öppna `/settings`. Använd
 | Bredd | 700 px | 320–1600 px |
 | WiFi-kontroll | 3 s | 1–60 s |
 | Tidssynkronisering | 24 h | 1–168 h |
-| OTA-kontroll | 1 timme | 1, 6, 12 eller 24 timmar |
-| Manuell GC | 5 s | 2–10 s |
+| OTA-kontroll | 12 timmar | 1, 6, 12 eller 24 timmar |
+| Manuell GC | 3 s | 2–10 s |
 
-Från version 11 jämförs stopp och start separat. HIGH stopp ≤ LOW stopp och HIGH start ≤ LOW start. Larmet är oberoende. Välj stopp under start för respektive läge så att regleringen har hysteres. HIGH väljs fortfarande med den fysiska knappen. Temperaturgränserna gäller vid nästa mätning. Kontrollera alltid verklig kompressors minsta vilotid och tillåtna temperaturer innan den ansluts. Gränsen 180 s är preliminär.
+Från version 11 jämförs stopp och start separat. HIGH stopp ≤ LOW stopp och HIGH start ≤ LOW start. Larmet är oberoende. Välj stopp under start för respektive läge så att regleringen har hysteres. HIGH väljs fortfarande med den fysiska knappen. Temperaturgränserna gäller vid nästa mätning. Kontrollera alltid verklig kompressors minsta vilotid och tillåtna temperaturer innan den ansluts. Ägaren har verifierat 180 s mot databladet för den aktuella kompressorn.
+
+Från version 19 gäller 12 timmar och 3 sekunder vid nyinstallation eller återställning till standard. Sparade intervall behålls vid OTA.
 
 Byt historiklängd genom att spara och sedan välja **Inställningar → Avancerat → Starta om → Bekräfta omstart** när det är lämpligt. Omstart tömmer historiken i RAM. Övriga val kräver ingen omstart. Uppdatera en redan öppen statussida för att se nytt namn eller ny bredd.
 

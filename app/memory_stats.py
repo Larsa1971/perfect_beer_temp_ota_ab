@@ -1,11 +1,12 @@
 """Measure explicit collections. MicroPython's automatic GC stays enabled."""
 import gc
 import eventlog
+import app_config
 import time
 
 stats = dict(gc_count=0, gc_before=0, gc_after=0, gc_freed=0, gc_us=0,
              gc_peak_us=0, gc_reason='Start', ram_low=0)
-INTERVAL_MS = 5000
+INTERVAL_MS = app_config.GC_SECONDS * 1000
 _last = None
 
 def sample():
