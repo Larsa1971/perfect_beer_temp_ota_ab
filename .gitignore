@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.venv/
+keys/
+*.pem
+!device/github-ca.pem.example
+device/secret.py
+device/trust.py
+build/
+dist/
+.pytest_cache/
+
+.DS_Store
+secret.py
+*.key
+.env
+.vscode/
