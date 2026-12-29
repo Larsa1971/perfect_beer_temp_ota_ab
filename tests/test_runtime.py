@@ -31,9 +31,16 @@ class Runtime(unittest.TestCase):
         async def sample():
             import app_main
             ctx = MagicMock(trial=True)
+            def allocate(**kwargs):
+                self.assertEqual(ctx.phase, "PicoGraphics")
+                self.assertNotIn("controller", sys.modules)
+                return screen.PicoGraphics.return_value
+            screen.PicoGraphics.side_effect = allocate
             with patch.object(os,'mkdir'):
                 self.assertTrue(app_main.selftest(ctx))
             import controller as c
+            screen.PicoGraphics.assert_called_once_with(display=screen.DISPLAY_PICO_DISPLAY_2, rotate=0)
+            self.assertIs(c.display, screen.PicoGraphics.return_value)
             with patch.object(c, 'read_ina260_register', side_effect=[65535,0,1]):
                 self.assertEqual(c.read_current(), -0.00125)
                 self.assertEqual(c.read_current(), 0)

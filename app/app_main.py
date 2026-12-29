@@ -32,10 +32,17 @@ def selftest(ctx):
         os.mkdir('/data')
     except OSError:
         os.stat('/data')
+    # Allocate the contiguous framebuffer before reading settings and
+    # compiling the larger controller module. The import is cached.
+    ctx.phase = "PicoGraphics"
+    ctx.feed()
+    import display_hw
     ctx.phase = "installningar"
     settings.load(secret)
     ctx.feed()
-    ctx.phase = "display/givare"
+    ctx.phase = "controller"
+    import gc
+    gc.collect()
     import controller as c
     ctx.feed()
     c.drive.stop()

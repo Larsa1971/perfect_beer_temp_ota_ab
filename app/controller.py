@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 """Hardware and user interface, loaded only during selftest."""
-from picographics import PicoGraphics, DISPLAY_PICO_DISPLAY_2
+from display_hw import display
 import uasyncio as asyncio
 import gc
 import memory_stats
@@ -26,7 +26,6 @@ import settings
 
 
 # === Display setup ===
-display = PicoGraphics(display=DISPLAY_PICO_DISPLAY_2, rotate=0)
 WHITE = display.create_pen(255, 255, 255)
 BLACK = display.create_pen(0, 0, 0)
 RED = display.create_pen(255, 0, 0)
@@ -40,6 +39,7 @@ ONEWIRE = Pin(config_hw.ONEWIRE_PIN)
 ds_sensor = ds18x20.DS18X20(onewire.OneWire(ONEWIRE))
 roms = ds_sensor.scan()
 temperature_c = None
+gc.collect()
 temp_history = History(config.MAXLEN)
 temp_24h_min = None
 temp_24h_max = None
