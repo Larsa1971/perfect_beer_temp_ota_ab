@@ -42,7 +42,8 @@ def _label(path, system):
 
 
 async def _walk(writer, system):
-    # Each frame retains only a directory iterator, path, subtotal and error flag.
+    # Two passes per directory keep folders first without buffering files.
+    # Frame: path, iterator, subtotal, incomplete, scanning directories.
     stack = []
     count = 0
     path = '/'
@@ -56,7 +57,7 @@ async def _walk(writer, system):
                 entries = os.ilistdir(path)
             except OSError:
                 entries = None
-            stack.append([path, entries, 0, entries is None])
+            stack.append([path, entries, 0, entries is None, True])
             path = None
         frame = stack[-1]
         try:
@@ -67,6 +68,13 @@ async def _walk(writer, system):
             frame[3] = True
             item = None
         if item is None:
+            if frame[4] and frame[1] is not None:
+                frame[4] = False
+                try:
+                    frame[1] = os.ilistdir(frame[0])
+                    continue
+                except OSError:
+                    frame[3] = True
             stack.pop()
             if frame[3]:
                 await _awrite(writer, '<small>Ofullständig lista eller storlek.</small>')
@@ -81,7 +89,7 @@ async def _walk(writer, system):
         # Give temperature control a turn even when socket writes don't block.
         await asyncio.sleep(0)
         name, kind = item[0], item[1]
-        if name in ('.', '..'):
+        if name in ('.', '..') or (kind == 0x4000) != frame[4]:
             continue
         child = ('' if frame[0] == '/' else frame[0]) + '/' + name
         label = html_escape(name)

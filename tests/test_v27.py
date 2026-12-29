@@ -47,6 +47,20 @@ class Filesystem(unittest.TestCase):
         self.assertTrue(html.endswith('</html>'))
         self.assertFalse(self.paths)
 
+    def test_folders_before_files_at_every_level(self):
+        self.tree['/'] = [('boot.py', FILE, 1, 5), ('data', DIR, 2),
+                          ('config.py', FILE, 3, 10), ('log', DIR, 4)]
+        self.tree['/data'] = [('stats.txt', FILE, 1, 20), ('archive', DIR, 2)]
+        self.tree['/data/archive'] = [('old.txt', FILE, 1, 7)]
+        self.tree['/log'] = [('event.txt', FILE, 1, 1)]
+        page = self.page.request('/settings?fs=1').split('<section id="filsystem">')[1]
+        order = ['data/', 'archive/', 'old.txt', 'stats.txt', 'log/', 'event.txt',
+                 'boot.py', 'config.py']
+        positions = [page.index('>'+name+'<') for name in order]
+        self.assertEqual(positions, sorted(positions))
+        self.assertIn('class="total">43 B', page)
+        self.assertEqual(page.count('class="file"'), 5)
+
     def test_inventory_read_only(self):
         with patch.object(self.web, 'get_fs_kb', return_value=(None, None)):
             page = self.page.request('/settings?fs=1&path=%2Fsecret.py')
@@ -76,7 +90,7 @@ class Filesystem(unittest.TestCase):
         html = self.page.request('/settings?fs=1')
         self.assertIn('≥ 314 B', html)
         self.assertIn('Ofullständig', html)
-        self.assertEqual(self.paths, ['/'])
+        self.assertEqual(self.paths, ['/', '/'])
         self.assertNotIn('/pre-v1/', html)
         self.assertTrue(html.endswith('</html>'))
 
