@@ -263,6 +263,7 @@ async def update_display():
         data["avg_current_a"] = avg_A
         data["avg_power_w"] = avg_W
         data["elapsed_h"] = elapsed_h
+        data["daily_ms"] = c.daily_ms
         data["daily_ah"] = c.daily_Ah
         data["daily_wh"] = c.daily_Wh
         data["yesterday_ah"] = y_Ah

@@ -145,10 +145,17 @@ class OTA(unittest.TestCase):
         fake_config=SimpleNamespace(CONFIRM_AFTER_MS=10000,TRIAL_TIMEOUT_MS=60000)
         with patch.dict(sys.modules,{'machine':SimpleNamespace(), 'config':fake_config}):
             import ota.boot as boot
+        trace_path=self.root/'trial.txt'
+        trace_patch=patch.object(boot,'TRACE',str(trace_path))
+        trace_patch.start()
+        self.addCleanup(trace_patch.stop)
         self.updater().install(); s,slot,trial=choose(self.store)
         with patch.object(boot,'time',fake_time), patch.object(boot,'config',fake_config):
             ctx=boot.Context(self.store,s,slot,trial,SimpleNamespace(feed=lambda:None))
+            boot.trace(ctx)
+            self.assertTrue(trace_path.exists())
             ctx.started=0;ctx.confirm()
+            self.assertFalse(trace_path.exists())
         s=self.store.load();self.assertEqual((s['active'],s['previous'],s['pending']),('B','A',None))
         remote=self.root/'remote3';release.publish(self.base/'v3',remote,self.trust)
         self.assertTrue(self.updater(Transport(remote)).install())
@@ -201,6 +208,10 @@ class OTA(unittest.TestCase):
         from types import SimpleNamespace
         with patch.dict(sys.modules,{'machine':SimpleNamespace(),'config':SimpleNamespace()}):
             import ota.boot as boot
+        trace_path=self.root/'trial.txt'
+        trace_patch=patch.object(boot,'TRACE',str(trace_path))
+        trace_patch.start()
+        self.addCleanup(trace_patch.stop)
         class Reset(BaseException): pass
         def reset():raise Reset()
         timer=SimpleNamespace(ticks_ms=lambda:70000,ticks_diff=lambda a,b:a-b)
@@ -208,11 +219,17 @@ class OTA(unittest.TestCase):
         with patch.object(boot,'time',timer),patch.object(boot,'config',cfg),patch.object(boot,'machine',SimpleNamespace(reset=reset)):
             ctx=boot.Context(self.store,self.store.load(),'B',True,SimpleNamespace(feed=lambda:None))
             ctx.started=0
+            ctx.phase='energy'
             with self.assertRaises(Reset):ctx.feed()
+            self.assertIn('energy timeout',boot.last_attempt(ctx.state))
     def test_actual_boot_failed_selftest_rolls_back(self):
         from types import SimpleNamespace
         with patch.dict(sys.modules,{'machine':SimpleNamespace(),'config':SimpleNamespace()}):
             import ota.boot as boot
+        trace_path=self.root/'trial.txt'
+        trace_patch=patch.object(boot,'TRACE',str(trace_path))
+        trace_patch.start()
+        self.addCleanup(trace_patch.stop)
         class Reset(BaseException):pass
         def reset():raise Reset()
         class Pin:
@@ -230,6 +247,7 @@ class OTA(unittest.TestCase):
                 with self.assertRaises(Reset):boot.start()
         finally:sys.path[:]=original_path
         self.assertTrue(self.store.load()['attempted'])
+        self.assertEqual(boot.last_attempt(self.store.load()),'v2 sjalvtest ValueError')
         s,slot,trial=choose(self.store)
         self.assertEqual((slot,trial),('A',False))
     def test_successful_trial_survives_next_boot(self):

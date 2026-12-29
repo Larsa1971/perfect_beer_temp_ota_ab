@@ -65,3 +65,11 @@ Enhetsverifiering kan inte bevisa att alla kodvägar fungerar, att imports finns
 - Anropa `ctx.check_update()` bara när appen är bekräftad och har nätverk/klocka.
 
 Självtestet körs på en ren omstart i kandidatens slot, innan OTA-commit. En misslyckad kandidat importeras aldrig in i den gamla appens process. Kompilering testar syntax, inte korrekt runtime-beteende.
+
+## Diagnostik vid återgång
+
+Startkoden i `device/ota/boot.py` installeras via USB och tillhör inte appens OTA-paket. Under en provstart skriver den försöksnummer, version och senast påbörjade huvudsteg till `/ota-trial.txt`. Vid fångade undantag sparas även appens aktuella delsteg och feltyp. Undantagstexten sparas inte eftersom den kan innehålla privata uppgifter. Vid timeout anges vilken hälsokontroll som väntade eller om stabiliseringsperioden pågick.
+
+Efter en misslyckad provstart tar startkoden bara med uppgifter från samma försöksnummer i `/log/rollback.txt`. Den tidigare appen för över raden till händelseloggen när tiden synkroniserats. En bekräftad provstart tar bort spårfilen. Full flash eller avbruten skrivning kan ge ofullständiga uppgifter. Diagnostikfel ska inte blockera återgången.
+
+En plötslig omstart ger som mest det senast skrivna steget och kortets omstartskod. På Pico kan även en programstyrd omstart ge `WDT_RESET`. Koden i sig bevisar därför inte att watchdogens tidsgräns överskreds.

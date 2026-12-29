@@ -16,58 +16,75 @@ def selftest(ctx):
     import os
     import secret
     import config_hw as hw
+    ctx.phase = "GPIO"
     pins = [getattr(hw,name) for name in dir(hw) if name.endswith('_PIN')]
     if config.RECOVERY_PIN in pins or len(set(pins)) != len(pins):
         return False
     if (hw.COMPRESSOR_LOW_PIN,hw.COMPRESSOR_HIGH_PIN) != (11,0):
         return False  # Must match the early safety outputs in boot.py.
+    ctx.phase = "temperaturgranser"
     if not (cfg.LOW_TEMP_MIN < cfg.LOW_TEMP_MAX and cfg.HIGH_TEMP_MIN < cfg.HIGH_TEMP_MAX):
         return False
+    ctx.phase = "konfiguration"
     for name in ('WIFI_SSID', 'WIFI_PASSWORD', 'WEB_PASSWORD'):
         getattr(secret, name)
     try:
         os.mkdir('/data')
     except OSError:
         os.stat('/data')
+    ctx.phase = "installningar"
     settings.load(secret)
     ctx.feed()
+    ctx.phase = "display/givare"
     import controller as c
     ctx.feed()
     c.drive.stop()
     tasks.version = str(getattr(ctx, 'version', '?'))
     if ctx.trial:
+        ctx.phase = "DS18B20"
         if not c.roms:
             return False
+        ctx.phase = "INA260"
         c.read_voltage()
     return True
 
+def health_issue(now, health, valid):
+    for name in ('temperature', 'display', 'energy'):
+        if name not in health or not 0 <= time.ticks_diff(now, health[name]) < 5000:
+            return name
+    return None if valid else 'DS18B20'
+
 def healthy(now, health, valid):
-    return valid and all(name in health and 0 <= time.ticks_diff(now, health[name]) < 5000
-                         for name in ('temperature', 'display', 'energy'))
+    return health_issue(now, health, valid) is None
 
 async def main(ctx):
     import controller as c
     import time_handler
+    ctx.phase = "webb"
     import web_server
     import wifi_manager
     # A reset after installation can leave the temporary download behind.
     try:
         import os
         os.stat('/ota-download/.pico-stage')
+        ctx.phase = "OTA-rensning"
         import channel
         channel.clear_stage()
     except OSError:
         pass
     eventlog.start(ctx, time_handler, tasks.machine)
     if ctx.trial:
+        ctx.phase = "dygnsdata"
         import daily_store
         daily_store.restore(c, ctx.version)
     tasks.slot_info(ctx)
+    ctx.phase = "uppgifter"
     tasks.start('temperature', c.read_temperature)
     tasks.start('display', c.update_display)
     tasks.start('wifi', wifi_manager.monitor_wifi)
     tasks.start('clock', lambda: time_handler.periodic_time_sync(cfg.TIME_SYNC_REPEAT))
     tasks.start('web', web_server.start_web_server)
+    ctx.phase = "drift"
     since = None
     automatic = cfg.AUTO_OTA
     interval = config.OTA_INTERVAL_MS
@@ -86,15 +103,20 @@ async def main(ctx):
                 c.sensor_fault('Mätning avbruten - OFF')
         elif time.ticks_diff(now, tasks.HEALTH['temperature']) >= 5000:
             c.sensor_fault('Mätning försenad - OFF')
-        ok = healthy(now, tasks.HEALTH, c.temperature_c is not None)
+        issue = health_issue(now, tasks.HEALTH, c.temperature_c is not None)
+        ok = issue is None
         tasks.restart_stale(now)
         if not ok:
             since = None
         elif since is None:
             since = now
+        if ctx.trial:
+            ctx.phase = issue or 'stabilisering'
         ctx.feed()
         if ctx.trial and since is not None and time.ticks_diff(now, since) >= config.CONFIRM_AFTER_MS:
+            ctx.phase = "bekraftelse"
             ctx.confirm()
+            ctx.phase = "drift"
             tasks.install_time = time_handler.uptime_ms()//1000
             eventlog.event('OTA bekräftad v%s, plats %s' % (tasks.version,ctx.slot))
             tasks.slot_info(ctx)

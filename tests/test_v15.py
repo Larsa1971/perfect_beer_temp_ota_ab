@@ -120,6 +120,31 @@ class Events(unittest.TestCase):
                 restart.assert_called_once()
             self.assertIn('display',log.pending[0][1])
 
+    def test_diagnostics_bound_to_attempt(self):
+        with patch.dict(sys.modules,dict(machine=SimpleNamespace())):
+            import ota.boot as boot
+        state=dict(seq=22,floor=23)
+        ctx=SimpleNamespace(trial=True,state=state,phase='DS18B20')
+        with patch.object(boot,'TRACE',str(self.dir/'trace')):
+            boot.trace(ctx,'ValueError')
+            self.assertEqual(boot.last_attempt(state),'v23 DS18B20 ValueError')
+            self.assertNotIn('DS18B20',boot.last_attempt(dict(seq=23,floor=24)))
+            with patch('builtins.open',side_effect=OSError('full')):
+                boot.trace(ctx,'MemoryError')
+                self.assertEqual(boot.last_attempt(state),'v23 fas okand')
+
+    def test_diagnostics_in_old_log_format(self):
+        with patch.dict(sys.modules,dict(machine=SimpleNamespace())):
+            import ota.boot as boot
+        with patch.object(os,'mkdir'),patch('builtins.open',mock_open()) as f:
+            boot.note_rollback('B','A','v23 INA260 OSError WDT_RESET')
+            line=f().write.call_args.args[0]
+        self.assertLessEqual(len(line),100)
+        (self.dir/'rollback.txt').write_text(line)
+        log.start(SimpleNamespace(version=21,slot='A',trial=False),self.clock,
+                  SimpleNamespace(reset_cause=lambda:1,WDT_RESET=1))
+        self.assertTrue(any('v23 INA260 OSError WDT_RESET' in msg for _,msg in log.pending))
+
     def test_rollback_marker(self):
         with patch.dict(sys.modules,dict(machine=SimpleNamespace())):
             import ota.boot as boot
