@@ -35,7 +35,9 @@ def keygen(private, trust):
         modulus = openssl('rsa', '-in', private, '-noout', '-modulus').decode().strip().split('=')[1].lower()
         key = {'n': modulus, 'e': 65537}
         trust.parent.mkdir(parents=True, exist_ok=True)
-        trust.write_text('# Public verification key; private key remains on signing host.\nPUBLIC_KEY = ' + repr(key) + '\n')
+        header = (ROOT / 'device/trust.py.example').read_text().split('PUBLIC_KEY =', 1)[0]
+        with trust.open('x') as out:
+            out.write(header + 'PUBLIC_KEY = ' + repr(key) + '\n')
     except BaseException:
         private.unlink(missing_ok=True)
         raise

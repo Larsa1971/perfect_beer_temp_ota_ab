@@ -18,14 +18,23 @@ Du installerar hela systemet via USB direkt från en vald release. Tidigare appv
 
 ## 2. Förbered Macen
 
-Om du saknar projektet, hämta först källkoden med Git. Har du redan en lokal kopia kan du gå direkt till projektroten.
+Om du saknar projektet, hämta först källkoden med Git. Har du redan en lokal kopia, gå till projektroten och hoppa över kloningen.
 
 ```sh
 git clone https://github.com/Larsa1971/perfect_beer_temp_ota_ab.git
 cd perfect_beer_temp_ota_ab
 ```
 
-Öppna Terminal i projektroten på grenen `main`. Använd Python 3.10 eller senare och OpenSSL 3. Om macOS visar LibreSSL kan du installera OpenSSL med `brew install openssl@3` och köra `export PATH="$(brew --prefix openssl@3)/bin:$PATH"`.
+Kontrollera att arbetskopian är ren. Vid lokala ändringar, spara dem separat eller använd en ny klon. Uppdatera startkoden och verktygen innan du hämtar appen. Att hämta enbart `ota` uppdaterar inte startkoden.
+
+```sh
+git status --short
+git switch main
+git pull --ff-only origin main
+git diff --exit-code origin/main -- device tools
+```
+
+Stanna vid fel eller avvikelser. Använd Python 3.10 eller senare och OpenSSL 3. Om macOS visar LibreSSL kan du installera OpenSSL med `brew install openssl@3` och köra `export PATH="$(brew --prefix openssl@3)/bin:$PATH"`.
 
 ```sh
 python3 -m venv .venv
@@ -58,9 +67,19 @@ JOB=$(mktemp -d build/install.XXXXXXXX)
 
 **Välj ett av följande två alternativ.** Fortsätt sedan direkt till steg 4.
 
-### A. Nytt kort för befintlig OTA-kanal
+### A. Normal installation från befintlig OTA-kanal
 
 Använd den befintliga, betrodda `device/trust.py` från signeringsdatorn. Den ingår inte i en ny Git-klon. Kontrollera ägare, repo och gren i `device/config.py` samt att `origin` är rätt repo. Skapa ingen ny nyckel. Den privata nyckeln behövs inte för att installera en redan signerad release.
+
+Kopiera `device/trust.py` från signeringsdatorn eller en betrodd säkerhetskopia till samma sökväg i projektet. Exempelfilen innehåller ingen fungerande nyckel. Kör följande på signeringsdatorn och på installationsdatorn.
+
+```sh
+shasum -a 256 device/trust.py
+```
+
+Jämför hela filens SHA-256 med värdet från signeringsdatorn via en separat betrodd kanal. Även ändrade kommentarer ger ett annat filavtryck. Vid skillnad, stanna och kontrollera källan. Spara filen tillsammans med den krypterade säkerhetskopian av nyckelparet och förvara kontrollvärdet separat. För en ny installation behöver du endast återställa den publika filen.
+
+Hämta sedan den signerade appen.
 
 ```sh
 git remote get-url origin
@@ -74,42 +93,19 @@ python3 tools/release.py verify --release "$APP"
 
 Kontrollera versionsnumret mot den release du vill installera. Denna väg använder det publicerade paketet, även om lokala appfiler har ändrats.
 
-### B. Fristående installation med egen nyckel
+### B. Egen OTA-kanal
 
-Använd en separat projektkopia utan befintliga `keys/release.pem` eller `device/trust.py`. Ange din egen publika OTA-kanal i `device/config.py`. För lokal drift utan kanal, sätt `AUTO_OTA = False` i `app/app_config.py` före bygget och undvik manuell OTA. Versionsnummer 1 är här det första numret i din egen kanal och innehåller hela den aktuella koden.
-
-```sh
-test ! -e device/trust.py && test ! -e keys/release.pem && python3 tools/release.py keygen --private keys/release.pem --trust device/trust.py
-APP="$JOB/app"
-python3 tools/release.py build --version 1 --output "$APP" --private keys/release.pem
-python3 tools/release.py verify --release "$APP"
-```
-
-Säkerhetskopiera nyckelparet krypterat. Den privata nyckeln ska aldrig kopieras till kortet eller GitHub.
+Endast för en separat kanal. Följ [avancerad installation](#egen-kanal) längst ned i guiden i stället för A.
 
 ## 4. Installera via USB
 
-```sh
-USB="$JOB/usb"
-python3 tools/release.py provision --release "$APP" --output "$USB" --secret device/secret.py
-```
-
-USB-mappen innehåller lösenord. Håll den privat. Kopiera katalogerna till kortets rot och installera `main.py` sist. Följande block avbryter kopieringen vid fel.
+Kontrollera serieporten en sista gång. Endast det nya kortet ska vara anslutet. Låt GP22 vara byglad till GND.
 
 ```sh
-(
-  set -eu
-  : "${PORT:?}" "${USB:?}"
-  for dir in ota slots ota-state; do
-    mpremote connect "$PORT" fs cp -r "$USB/$dir" ":$dir"
-  done
-  for file in config_hw.py config.py secret.py trust.py boot.py main.py; do
-    mpremote connect "$PORT" fs cp "$USB/$file" ":$file"
-  done
-  mpremote connect "$PORT" rtc --set
-  mpremote connect "$PORT" run tools/device_probe.py
-)
+sh tools/install.sh "$PORT" "$APP"
 ```
+
+Skriptet verifierar paketet, bygger en privat USB-mapp under `build/` och kontrollerar GP22 samt att filsystemet är tomt. En tom `lib/` accepteras. Därefter kopieras katalogerna och rotfilerna med `main.py` sist. Skriptet ställer klockan och kör självtestet. USB-mappen innehåller lösenord. Radera den lokala installationskopian när du är klar med verifieringen.
 
 Vänta på **Signature, hashes, file set and on-target compile OK** och **Selftest OK**. Vid fel, behåll bygeln och följ [felsökningen](TROUBLESHOOTING.md). Kontrollera katalogstrukturen före ett nytt försök. Om målkatalogen redan finns kan en rekursiv kopiering skapa en extra katalognivå.
 
@@ -123,3 +119,18 @@ Bryt strömmen, ta bort GP22-bygeln och anslut strömmen igen. BOOTSEL behövs i
 - Följ [testprotokollet](HARDWARE.md) innan du ansluter någon last. Ett godkänt självtest ersätter inte prov av utgångarna.
 
 Vid normal drift läser du status via `/status.json` och loggar via `/settings#loggar`. USB behövs för service av rotfiler och firmware. Se [publicering av framtida versioner](RELEASE.md) och [säkerhetsmodellen](SECURITY.md).
+
+<a id="egen-kanal"></a>
+
+## B. Avancerat – fristående installation med egen nyckel
+
+Använd en separat projektkopia utan befintliga `keys/release.pem` eller `device/trust.py`. Ange din egen publika OTA-kanal i `device/config.py`. För lokal drift utan kanal, sätt `AUTO_OTA = False` i `app/app_config.py` före bygget och undvik manuell OTA. Versionsnummer 1 är här det första numret i din egen kanal och innehåller hela den aktuella koden.
+
+```sh
+test ! -e device/trust.py && test ! -e keys/release.pem && python3 tools/release.py keygen --private keys/release.pem --trust device/trust.py
+APP="$JOB/app"
+python3 tools/release.py build --version 1 --output "$APP" --private keys/release.pem
+python3 tools/release.py verify --release "$APP"
+```
+
+Säkerhetskopiera nyckelparet krypterat. Den privata nyckeln ska aldrig kopieras till kortet eller GitHub. Gå sedan till [steg 4](#4-installera-via-usb).

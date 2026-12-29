@@ -16,7 +16,7 @@ Appen styr två kompressorutgångar, visar temperatur och energistatistik, spara
 2. Kontrollera givare och utgångar med [testprotokollet](docs/HARDWARE.md).
 3. Öppna [webbinställningarna](docs/SETTINGS.md) för att anpassa styrning, loggning och OTA.
 
-[Publicera en ny OTA-version](docs/RELEASE.md) · [Felsökning](docs/TROUBLESHOOTING.md)
+[Versionshistorik](CHANGELOG.md) · [Publicera en ny OTA-version](docs/RELEASE.md) · [Felsökning](docs/TROUBLESHOOTING.md)
 
 ## Standardvärden och anslutningar
 

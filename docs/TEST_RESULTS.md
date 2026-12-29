@@ -73,3 +73,23 @@ Statiska texter och oförändrade temperaturgränser återanvänds. Klocksträng
 ## Version 16
 
 72 lokala tester. 24 timmar på Pico 2 W utan kompressor. 1779 av 1780 statusanrop lyckades. En nätverksmiss och en sekunds datumskillnad vid midnatt. Inga omstarter. LOW i 4500 s fördelat på 3599 och 901 s. Uppdaterad startkod via USB frigör minne före displaystart.
+
+## Version 17–29
+
+Sammanfattning av tidigare prov. Se [versionshistoriken](../CHANGELOG.md) för funktionerna i varje version.
+
+| Version | Omfattning och resultat |
+|---|---|
+| 17–21 | Övergång till signerad OTA via GitHub. Lokala tester omfattar tidsvisning, valbara kontrollintervall och bevarade inställningar. |
+| 22 | Frysen gick tillbaka till föregående app vid OTA. Version 22 installerades därefter via USB. |
+| 23–24 | Kylen fick återgång vid provstart. Tidigare initiering i appen räckte inte för tillförlitlig start. |
+| 25 | Startkoden uppdaterades via USB med reservation på 96 KiB. OTA till version 25 lyckades på båda korten. |
+| 26 | Tester av sparade dygnsräknare omfattar återläsning, datumbyte och fel. Knappkombinationen är Stat1 + Stat2. |
+| 27–28 | Filsystemets läsning och sortering testades. Kataloger visas före filer även i underkataloger. |
+| 29 | Automatisk OTA från 28 till 29 bekräftades på Kylen och Frysen. Lokala tester omfattar även ofullständiga uppgifter om flashminnet. |
+
+## Installationsverktyg efter version 29
+
+116 godkända värddatortester inklusive sex nya installationstester. Tillfälliga testnycklar och signerade paket används. Testerna kontrollerar filhuvuden, befintlig verifieringsnyckel, startfiler, två oberoende startposter, tom reservplats, ändrat appinnehåll, avbrott vid fel, kopieringsordning och självtest av aktiv plats.
+
+USB-anrop och kortets självtest simulerades. Minnesfragmentering på fysisk hårdvara, firmware och elektriska utgångar behöver fortfarande kontrolleras på ett nytt kort enligt [hårdvaruproven](HARDWARE.md).

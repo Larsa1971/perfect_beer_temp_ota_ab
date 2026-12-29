@@ -30,3 +30,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - A/B skyddar aldrig firmware, supervisor, rootinställningar, flashhårdvara eller ett helt förstört gemensamt filsystem.
 
 Läs [arkitektur](ARCHITECTURE.md), [säkerhet](SECURITY.md) och [felsökning](TROUBLESHOOTING.md) före användning i en produkt.
+
+## Fel vid nyinstallation
+
+- **Connect GP22 to GND**. Kontrollera serieport och bygel med strömmen bruten. Anslut sedan kortet igen.
+- **Expected an empty filesystem**. Granska filerna med `mpremote connect "$PORT" fs ls :`. Avbryt vid befintliga data och säkerhetskopiera dem. Skriptet återupptar inte en delvis genomförd kopiering.
+- **MemoryError vid PicoGraphics**. Kontrollera Pimoronis firmware och att både `/ota/boot.py` och datorns `tools/device_probe.py` kommer från aktuell main. Vid komplett filöverföring kan du med GP22 byglad starta om och köra bara `mpremote connect "$PORT" run tools/device_probe.py`. Självtestet använder samma reservation på 96 KiB som uppstarten. Spara felutskriften om felet kvarstår.

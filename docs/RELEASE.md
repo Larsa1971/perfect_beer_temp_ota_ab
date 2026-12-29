@@ -5,11 +5,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Publicera en signerad OTA-version
 
+Ändringar enbart i guider, tester och datorverktyg kräver ingen OTA. Kör `sh tools/precommit.sh` före publicering på main. Samma skript körs av GitHub Actions och kontrollerar SPDX, copyright och skripttolk i Git-spårade filer. Lägg till nya filer i Git före kontrollen. Licenstexten och JSON- och signaturfiler är undantagna.
+
 Det här är ett underhållssteg efter [nyinstallationen](INSTALLATION.md). Använd samma privata nyckel som hör till kortets verifieringsnyckel. Välj ett högre nummer än alla tidigare publicerade och provade versioner. Kör från projektroten. Ange en ren, uppdaterad arbetskopia av grenen `ota` i en separat mapp.
 
 ```sh
 OTA_DIR=../perfect_beer_temp_channel
-VERSION=20  # Exempel. Kontrollera nästa lediga nummer först.
+VERSION=${VERSION:?Ange ett nytt ledigt versionsnummer först}
 sh tools/precommit.sh
 python3 tools/release.py build --version "$VERSION" --output "build/v$VERSION" --private keys/release.pem
 python3 tools/release.py verify --release "build/v$VERSION"
