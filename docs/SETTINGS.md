@@ -75,3 +75,11 @@ I `/settings.json` lagras grundval i `values` och avancerade val i `advanced`. W
 ## OTA-intervall
 
 Välj 1, 6, 12 eller 24 timmar. Filen lagrar intervallet i minuter. Äldre mellanvärden avrundas uppåt till närmaste val. Den automatiska kontrollen sker efter start och därefter med valt intervall när automatiken är på.
+
+## Filsystem
+
+På inställningssidan finns en genväg till **Filsystem**. Där ser du använd och ledig flash i KiB, total kapacitet samt aktiv app och reservversion. Spara eventuella ändringar innan du väljer **Visa kataloger och filer**, eftersom sidan laddas om. Öppna en katalog med pilen vid namnet. **Uppdatera fillistan** läser av kortet igen.
+
+Listan börjar i roten `/`. Filstorlekar visas i byte. Varje katalog visar summan av filerna i katalogen och dess underkataloger. Summan kan vara lägre än använt flashutrymme eftersom filsystemet också tar plats. Ett ≥ framför en summa betyder att den är ofullständig, exempelvis om en fil försvann under läsningen. Listan omfattar högst 16 katalognivåer inklusive roten. Endast en inventering körs åt gången.
+
+Om `/pre-v1/` finns markeras den som en möjlig äldre installation. Det är ingen bedömning av om innehållet kan tas bort. Sektionen har inga åtgärder för att läsa, ladda ned, ändra eller radera filer. Namn och storlek för bland annat `secret.py` är synliga för den som kan öppna sidan. Använd ett betrott lokalt nätverk. Dygnsfiler och händelseloggar hanteras som tidigare i sina egna sektioner.

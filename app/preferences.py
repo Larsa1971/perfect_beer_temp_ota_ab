@@ -29,7 +29,8 @@ article details{display:inline-block;margin-left:20px;vertical-align:top}
 article details[open]{display:block;margin:10px 0 0}
 article summary{font-size:1rem;margin:0;color:#932d22}
 article form{padding:0}button.remove{background:#972e23;overflow-wrap:anywhere}
-</style><a href="/">← Status</a><h1>Inställningar</h1>
+</style>"""
+navigation = """<a href="/">← Status</a> · <a href="#filsystem">Filsystem</a><h1>Inställningar</h1>
 <form id="commands" method="post" hidden><button type="submit" disabled></button></form>"""
 
 async def page(reader,writer,request,length):
@@ -66,7 +67,10 @@ async def page(reader,writer,request,length):
         msg += ' Historik eller mätintervall ändras vid nästa omstart. Aktivt: %s, %d s.' % (st.cfg.MAX_TIME,st.cfg.SAMPLE_MS//1000)
     await web._send_headers(writer,status,'text/html; charset=utf-8',
         extra_headers=['X-Frame-Options: DENY',"Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; form-action 'self'"])
-    await web._awrite(writer,head+'<p>'+web.html_escape(st.source+' · '+msg)+'</p>'
+    import filesystem_web
+    await web._awrite(writer, head)
+    await web._awrite(writer, filesystem_web.STYLE)
+    await web._awrite(writer,navigation+'<p>'+web.html_escape(st.source+' · '+msg)+'</p>'
         +'<form method="post" action="/settings"><input type="hidden" name="token" value="'+token+'">')
     groups = {'low_min':'Temperatur','off':'Kompressor','hours':'Historik','name':'Webbsida'}
     for i,(k,label,low,high) in enumerate(st.fields):
@@ -110,5 +114,7 @@ Kontrollera kompressorns minsta vilotid. Använd bara ett betrott nätverk (HTTP
 <button name="action" value="reset">Bekräfta återställning</button></details></form>""")
     import log_web
     await log_web.panel(writer,nonce)
+    expanded = request.startswith('GET ') and web.parse_path_and_query(request)[1].get('fs') == '1'
+    await filesystem_web.panel(writer, web, expanded)
     await web._awrite(writer,'</html>')
     await writer.drain()

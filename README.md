@@ -46,6 +46,8 @@ Privata nycklar, `device/secret.py`, den lokala verifieringsnyckeln och USB-bygg
 
 ## Webbpanel och nätverk
 
+Under [Inställningar → Filsystem](docs/SETTINGS.md#filsystem) visas ledigt och använt flashutrymme, aktiv app och reservversion. Välj **Visa kataloger och filer** för en skrivskyddad översikt med storlekar. Kortet läser en katalogpost i taget och skickar resultatet till webbläsaren.
+
 Webbpanelen visar appversion, körande slot, reservversion, startstatus, OTA, WiFi och klocka. Samma information finns under display i /status.json och /display.json. HTTP 404 betyder att en efterfrågad OTA-fil saknas. Kontrollera kanal och releasefiler om uppdateringar ska vara publicerade.
 
 WiFi kontrolleras var tredje sekund när länken är uppe. Vid fel väntar kortet 2, 4, 8, 16 och därefter högst 30 sekunder mellan anslutningsförsöken. Vart tredje misslyckande återställer nätverksgränssnittet. NTP försöker separat med ökande väntetid upp till fem minuter. Före första synkronisering visas ”Väntar på tid”. Total energimätning och reglering fortsätter men dygnsstatistik och daterade kompressortider väntar.
