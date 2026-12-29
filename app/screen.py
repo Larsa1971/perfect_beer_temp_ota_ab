@@ -206,6 +206,7 @@ async def update_display():
 
             ina_text = f"V:{voltage:.2f}V I:{current:.2f}A P:{power:.2f}W"
         except Exception as e:
+            c.last_energy_ts = None
             c.task_handler.HEALTH.pop("energy", None)
             if not ina_error:
                 c.eventlog.event('INA260 läsfel')

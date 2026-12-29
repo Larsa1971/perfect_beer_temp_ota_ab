@@ -123,12 +123,15 @@ async def check(ctx,controller):
         await fresh(ctx,controller)
         tasks.ota_phase = 'Installation'
         tasks.status = 'Verifierar paket'
+        target_version = data["version"]
         del data, client
         gc.collect()
         # The USB supervisor's installer revalidates the signed bytes, checks
         # all files and compiles the slot before arming the trial.
         installer = Updater(ctx.store,snapshot,trust.PUBLIC_KEY,
                             sys.implementation.version,feed=ctx.feed)
+        import daily_store
+        daily_store.save(controller, target_version)
         if installer.install():
             tasks.machine.reset()
     finally:

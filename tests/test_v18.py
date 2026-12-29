@@ -53,7 +53,13 @@ class Wireless(unittest.TestCase):
         test_ota.OTA.setUp(self)
         self.device=Mock()
         self.ctx=Mock(trial=False,state=self.store.load(),store=self.store)
-        self.c=Mock(temperature_c=24)
+        self.c=Mock(temperature_c=24, current_day_key=(2026,12,29), daily_ms=3600000,
+                    daily_Ah=0.052, daily_Wh=0.65, daily_history=[],
+                    comp_on_seconds_today=120, comp_on_seconds_yesterday=45)
+        self.checkpoint=self.root/'daily-ota.json'
+        path=patch('daily_store.PATH',str(self.checkpoint))
+        path.start()
+        self.addCleanup(path.stop)
         self.c.drive.mode='OFF'
         self.client=Mock(wraps=test_ota.Transport(self.tree))
         async def sample(ms):
@@ -81,7 +87,18 @@ class Wireless(unittest.TestCase):
         self.assertEqual(self.client.fetch.call_count,1)
         self.assertEqual(self.store.load()['pending'],'B')
         self.device.reset.assert_called_once()
+        import daily_store
+        self.c.daily_ms=0
+        daily_store.restore(self.c,self.store.load()['floor'])
+        self.assertEqual(self.c.daily_ms,3600000)
+        self.assertFalse(self.checkpoint.exists())
         self.assertFalse(self.stage.exists())
+
+    def test_checkpoint_failure_before_trial(self):
+        with patch('daily_store.save',side_effect=OSError('full')),self.assertRaises(OSError):
+            asyncio.run(self.ch.check(self.ctx,self.c))
+        self.assertIsNone(self.store.load()['pending'])
+        self.device.reset.assert_not_called()
 
     def test_interrupted(self):
         self.client.fetch.side_effect=OSError('offline')

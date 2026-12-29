@@ -127,18 +127,18 @@ _HTML_HEAD_AND_BODY_1 = """\
             <tr><td class="label">Ström</td><td class="value" id="current">{current} A</td></tr>
             <tr><td class="label">Effekt</td><td class="value" id="power">{power} W</td></tr>
 
-            <tr><td class="label">Total Ström</td><td class="value" id="charge_ah">{charge_ah} Ah</td></tr>
-            <tr><td class="label">Total Effekt</td><td class="value" id="energy_wh">{energy_wh} Wh</td></tr>
+            <tr><td class="label">Total strömförbrukning</td><td class="value" id="charge_ah">{charge_ah} Ah</td></tr>
+            <tr><td class="label">Total energiförbrukning</td><td class="value" id="energy_wh">{energy_wh} Wh</td></tr>
             <tr><td class="label">Snitt Ström</td><td class="value" id="avg_current_a">{avg_current_a} A</td></tr>
             <tr><td class="label">Snitt Effekt</td><td class="value" id="avg_power_w">{avg_power_w} W</td></tr>
             <tr><td class="label">Under timmar</td><td class="value" id="elapsed_h">{elapsed_h} h</td></tr>
 
-            <tr><td class="label">Dygn Ström</td><td class="value" id="daily_ah">{daily_ah} Ah</td></tr>
-            <tr><td class="label">Dygn Effekt</td><td class="value" id="daily_wh">{daily_wh} Wh</td></tr>
+            <tr><td class="label">Dagens strömförbrukning</td><td class="value" id="daily_ah">{daily_ah} Ah</td></tr>
+            <tr><td class="label">Dagens energiförbrukning</td><td class="value" id="daily_wh">{daily_wh} Wh</td></tr>
 
             <tr><td class="label">Igår Datum</td><td class="value" id="yesterday_date">{yesterday_date}</td></tr>
-            <tr><td class="label">Igår Ström</td><td class="value" id="yesterday_ah">{yesterday_ah} Ah</td></tr>
-            <tr><td class="label">Igår Effekt</td><td class="value" id="yesterday_wh">{yesterday_wh} Wh</td></tr>
+            <tr><td class="label">Gårdagens strömförbrukning</td><td class="value" id="yesterday_ah">{yesterday_ah} Ah</td></tr>
+            <tr><td class="label">Gårdagens energiförbrukning</td><td class="value" id="yesterday_wh">{yesterday_wh} Wh</td></tr>
 
         </tbody>
     </table>

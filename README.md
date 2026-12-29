@@ -50,11 +50,19 @@ Webbpanelen visar appversion, körande slot, reservversion, startstatus, OTA, Wi
 
 WiFi kontrolleras var tredje sekund när länken är uppe. Vid fel väntar kortet 2, 4, 8, 16 och därefter högst 30 sekunder mellan anslutningsförsöken. Vart tredje misslyckande återställer nätverksgränssnittet. NTP försöker separat med ökande väntetid upp till fem minuter. Före första synkronisering visas ”Väntar på tid”. Total energimätning och reglering fortsätter men dygnsstatistik och daterade kompressortider väntar.
 
+## Dygnsstatistik och OTA
+
+Dagens energiförbrukning anges i Wh och dagens strömförbrukning i Ah. Dygnsfilen visar mättid i millisekunder och timmar. Snittström och snitteffekt är Ah respektive Wh delat med faktisk mättid i timmar. Filnamnet visar samma ström med tre decimaler, exempelvis `2026-12-29_0.26Ah_0.052A.txt` efter fem timmar. Utan mättid visas `--`. Intervall över tio sekunder, avbrott vid läsfel och intervall över dygnsgränsen räknas bort. Kompressorns procenttal avser fortfarande ett nominellt dygn på 24 timmar.
+
+Inför en OTA-installation sparas dagens mättid, Ah, Wh, kompressortid och föregående dygns värden i `/daily-ota.json`. Om skrivningen misslyckas avbryts installationen. Den nya versionen läser filen en gång vid provstart. Om datumet ändrats avslutas den sparade dagen efter tidssynkroniseringen. Omstartstiden ingår inte i mättiden.
+
+Båda versionerna behöver stöd för detta. Version 21 kan inte spara värden inför sin uppdatering. Temperaturhistorik, totaler sedan start och styrutgångar återställs inte från filen. Vanlig omstart, strömavbrott och rollback har ingen garanterad återläsning.
+
 ## Drift och minne
 
 Displayens Free visar ledigt RAM vid senaste skärmuppdateringen. GC visar ledigt RAM direkt efter senaste manuella minnesstädningen. Båda använder 1 024 byte per enhet. Webbpanelen visar dessa mått tillsammans i KiB och dessutom hur mycket RAM som används. JSON-fälten heter mem_free_kb, gc_free_kb och mem_used_kb. gc_free_kb är null före första manuella städningen.
 
-Dygnsbytet sparar kompressorns sekunder tillsammans med energivärdena. Webbpanelen visar kompressortiden för både igår och idag i timmar med tre decimaler. Exempelvis motsvarar 0.250 timmar 15 minuter. Räknarna i RAM återställs vid omstart. Senaste styrfel skiljer på givarfel, minnesfel och programfel. Vid fel i mätloopen stängs båda utgångarna av.
+Dygnsbytet sparar kompressorns sekunder tillsammans med energivärdena. Webbpanelen visar kompressortiden för både igår och idag i timmar med tre decimaler. Exempelvis motsvarar 0.250 timmar 15 minuter. Senaste styrfel skiljer på givarfel, minnesfel och programfel. Vid fel i mätloopen stängs båda utgångarna av.
 
 Manuell minnesstädning sker normalt var tredje sekund och inför OTA, dygnsloggning och generering av hela HTML-sidan. Vid mindre än 64 KiB ledigt RAM görs en extra kontroll med minst en sekund mellan lågminnesstädningarna. MicroPythons automatiska städning är kvar. Statistiken gäller manuella körningar. Lägsta fria RAM är lägsta observerade värde sedan appstart. Jämför gc_after i byte med tidigare versioners mätningar efter städning. Webbpanelens aktuella minne kan variera mellan körningarna.
 

@@ -59,6 +59,9 @@ async def main(ctx):
     except OSError:
         pass
     eventlog.start(ctx, time_handler, tasks.machine)
+    if ctx.trial:
+        import daily_store
+        daily_store.restore(c, ctx.version)
     tasks.slot_info(ctx)
     tasks.start('temperature', c.read_temperature)
     tasks.start('display', c.update_display)

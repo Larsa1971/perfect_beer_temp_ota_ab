@@ -182,9 +182,10 @@ energy_Wh = 0.0
 charge_Ah = 0.0
 
 energy_seconds = 0               # total tid i sekunder
-last_energy_ts = time.ticks_ms()
+last_energy_ts = None
 
 # === Dygnsförbrukning ===
+daily_ms = 0
 daily_Ah = 0.0
 daily_Wh = 0.0
 current_day_key = None           # (YYYY,MM,DD) i svensk tid
@@ -194,14 +195,18 @@ daily_history = []               # {"day": (Y,M,D), "Ah": x, "Wh": y}
 
 
 def roll_daily_if_needed(day_key):
-    global current_day_key, daily_Ah, daily_Wh
+    global current_day_key, daily_Ah, daily_Wh, daily_ms, last_energy_ts
     global comp_on_seconds_today, comp_on_seconds_yesterday, comp_on_hours
+    if current_day_key != day_key:
+        last_energy_ts = None  # No sample interval spanning two dates.
     if current_day_key is None or current_day_key == day_key:
         current_day_key = day_key
         return
     day, ah, wh = current_day_key, daily_Ah, daily_Wh
+    measured = daily_ms
+    daily_ms = 0
     seconds = comp_on_seconds_today
-    daily_history.append({"day": day, "Ah": ah, "Wh": wh})
+    daily_history.append({"day": day, "Ah": ah, "Wh": wh, "ms": measured})
     if len(daily_history) > DAILY_HISTORY_DAYS:
         daily_history.pop(0)
     current_day_key = day_key
@@ -211,9 +216,13 @@ def roll_daily_if_needed(day_key):
     try:
         memory_stats.collect('Dygnslogg')
         date_prefix = "%04d-%02d-%02d" % day
-        with open(f"/data/{date_prefix}_{ah:.2f}Ah_{ah / 24.0:.2f}A.txt", "w") as f:
-            f.write(f"{date_prefix}\nFörbrukat {ah} Ah\nFörbrukat {wh} Wh\n")
-            f.write(f"Snitt {ah / 24.0} A\nSnitt {wh / 24.0} W\n")
+        hours = measured / 3600000
+        mean_a = f"{ah / hours:.3f}" if measured else "--"
+        mean_w = f"{wh / hours:.3f}" if measured else "--"
+        with open(f"/data/{date_prefix}_{ah:.2f}Ah_{mean_a}A.txt", "w") as f:
+            f.write(f"{date_prefix}\nDagens energiförbrukning {wh} Wh\nDagens strömförbrukning {ah} Ah\n")
+            f.write(f"Mättid {measured} ms ({hours:.4f} h)\n")
+            f.write(f"Snitt {mean_a} A\nSnitt {mean_w} W\n")
             f.write(f"Kompressor {seconds} sekunder\n")
             f.write(f"Kompressor {seconds / 3600:.3f} timmar\n")
             f.write(f"Kompressor {seconds / 86400 * 100:.1f} %\n")
@@ -240,11 +249,12 @@ def update_energy_accumulators(current_A, power_W):
     - Dygnsförbrukning (svensk dag) uppdateras
     """
     global charge_Ah, energy_Wh, energy_seconds, last_energy_ts
-    global daily_Ah, daily_Wh
+    global daily_Ah, daily_Wh, daily_ms
 
 
     now = time.ticks_ms()
-    dt = time.ticks_diff(now, last_energy_ts) / 1000
+    ms = time.ticks_diff(now, last_energy_ts) if last_energy_ts is not None else 0
+    dt = ms / 1000
     last_energy_ts = now
 
     # Skydd mot tids-hopp (t.ex. NTP sync) och konstiga dt
@@ -263,6 +273,7 @@ def update_energy_accumulators(current_A, power_W):
     energy_Wh  += add_Wh
 
     if time_handler.start_time_s:
+        daily_ms += ms
         daily_Ah += add_Ah
         daily_Wh += add_Wh
 

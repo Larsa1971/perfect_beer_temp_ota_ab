@@ -41,10 +41,11 @@ class V7(unittest.TestCase):
     def test_daily_filename(self):
         for day, expected in [((2027,1,1),'2027-01-01'), ((2026,12,25),'2026-12-25')]:
             self.c.current_day_key = day
+            self.c.daily_ms = 86400000
             self.c.daily_Ah = 12.0
             with patch('builtins.open',mock_open()) as log:
                 self.c.roll_daily_if_needed((day[0],day[1],day[2]+1))
-            log.assert_called_once_with('/data/'+expected+'_12.00Ah_0.50A.txt','w')
+            log.assert_called_once_with('/data/'+expected+'_12.00Ah_0.500A.txt','w')
 
             self.assertEqual(log().write.call_args_list[0].args[0].splitlines()[0],expected)
 
@@ -58,6 +59,58 @@ class V7(unittest.TestCase):
         self.rollover('LOW')
         self.assertEqual(self.c.comp_on_seconds_yesterday,178)
         self.assertEqual(self.c.comp_on_seconds_today,1)
+
+    def test_partial_day(self):
+        c=self.c
+        c.current_day_key=(2026,12,29)
+        with patch.object(time,'ticks_ms',side_effect=[0,5000,20000,25000]):
+            for _ in range(4):
+                c.update_energy_accumulators(0.052,0.65)
+        self.assertEqual(c.daily_ms,10000)
+        with patch('builtins.open',mock_open()) as log:
+            c.roll_daily_if_needed((2026,12,30))
+            log.assert_called_once_with('/data/2026-12-29_0.00Ah_0.052A.txt','w')
+            log().write.assert_any_call('Snitt 0.052 A\nSnitt 0.650 W\n')
+            log().write.assert_any_call('Mättid 10000 ms (0.0028 h)\n')
+        self.assertEqual(c.daily_ms,0)
+
+    def test_missing_samples(self):
+        self.rollover('OFF')().write.assert_any_call('Snitt -- A\nSnitt -- W\n')
+
+    def test_checkpoint_midnight(self):
+        import daily_store, tempfile
+        c=self.c
+        c.current_day_key=(2026,12,29)
+        c.daily_ms,c.daily_Ah,c.daily_Wh=3600000,0.052,0.65
+        c.comp_on_seconds_today=960
+        c.daily_history.append(dict(day=(2026,12,28),ms=3000,Ah=0.02,Wh=0.3))
+        with tempfile.TemporaryDirectory() as tmp,patch.object(daily_store,'PATH',tmp+'/snapshot'):
+            daily_store.save(c,23)
+            c.current_day_key=None
+            c.daily_history.clear()
+            c.daily_ms=c.daily_Ah=c.daily_Wh=c.comp_on_seconds_today=0
+            daily_store.restore(c,23)
+            self.assertEqual(c.get_yesterday_values(),('2026-12-28',0.02,0.3))
+            self.assertEqual(c.comp_on_hours,960/3600)
+            with patch('builtins.open',mock_open()) as log:
+                c.roll_daily_if_needed((2026,12,30))
+                log().write.assert_any_call('Snitt 0.052 A\nSnitt 0.650 W\n')
+            self.assertEqual(c.comp_on_seconds_yesterday,960)
+            self.assertEqual(c.daily_ms,0)
+            daily_store.restore(c,23)
+            self.assertEqual(c.current_day_key,(2026,12,30))
+
+    def test_bad_checkpoint(self):
+        import daily_store,tempfile
+        with tempfile.TemporaryDirectory() as tmp,patch.object(daily_store,'PATH',tmp+'/snapshot'):
+            self.c.current_day_key=(2026,12,29)
+            daily_store.save(self.c,22)
+            self.c.current_day_key=None
+            daily_store.restore(self.c,23)
+            self.assertIsNone(self.c.current_day_key)
+            Path(daily_store.PATH).write_text('[')
+            daily_store.restore(self.c,23)
+            self.assertIsNone(self.c.current_day_key)
 
     def test_gc(self):
         m=self.c.memory_stats
