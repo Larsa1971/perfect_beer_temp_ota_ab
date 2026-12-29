@@ -96,6 +96,8 @@ def _update_comp_tracking(mode):
         return
     local = time_handler.get_swedish_time_tuple(now)
     day = local[:3]
+    if current_day_key is None and restore_power is not None:
+        restore_power(day)
     dt = 0 if _comp_last_ts is None else now - _comp_last_ts
     running = _comp_last_state in ('LOW', 'HIGH')
     elapsed = dt if running and 0 < dt < 30 else 0
@@ -188,6 +190,8 @@ last_energy_ts = None
 daily_ms = 0
 daily_Ah = 0.0
 daily_Wh = 0.0
+power_notice = None
+restore_power = None
 current_day_key = None           # (YYYY,MM,DD) i svensk tid
 
 DAILY_HISTORY_DAYS = 7
@@ -230,6 +234,8 @@ def roll_daily_if_needed(day_key):
         print('Dygnslogg:', repr(exc))
         eventlog.event('Skrivfel i dygnsstatistik')
         DISPLAY_DATA['log_error'] = 'Skrivfel'
+        return False
+    return True
 
 
 def get_yesterday_values():

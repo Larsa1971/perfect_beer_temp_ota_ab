@@ -236,7 +236,11 @@ async def update_display():
         c.display.text("Stat1", 0, 182, scale=2)
         c.display.text("Stat2", 270, 182, scale=2)
 
-        c.display.update()
+        if c.power_notice:
+            import powerdown
+            powerdown.show(c, c.power_notice[0], c.power_notice[1], c.WHITE)
+        else:
+            c.display.update()
         c.alarm_visible = not c.alarm_visible
 
         # No await during the snapshot, so web readers see a complete frame.

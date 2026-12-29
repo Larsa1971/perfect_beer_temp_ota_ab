@@ -86,6 +86,10 @@ async def main(ctx):
         ctx.phase = "dygnsdata"
         import daily_store
         daily_store.restore(c, ctx.version)
+    import powerdown
+    buttons = powerdown.Buttons()
+    if c.current_day_key is None:
+        c.restore_power = lambda day: powerdown.restore(c, day)
     tasks.slot_info(ctx)
     ctx.phase = "uppgifter"
     tasks.start('temperature', c.read_temperature)
@@ -100,6 +104,13 @@ async def main(ctx):
     next_check = time.ticks_add(time.ticks_ms(), config.CONFIRM_AFTER_MS)
     while True:
         now = time.ticks_ms()
+        if not ctx.trial:
+            if buttons.poll(c, now):
+                powerdown.shutdown(c, ctx)
+            elif buttons.armed and buttons.start is None:
+                c.power_notice = None
+            elif buttons.start is not None:
+                c.power_notice = ('Håll Stat1 + Stat2', 'Spara inför avstängning')
         if interval != config.OTA_INTERVAL_MS or automatic != cfg.AUTO_OTA:
             automatic = cfg.AUTO_OTA
             tasks.status = 'Schemalagd' if automatic else 'Automatisk OTA av'
@@ -129,7 +140,8 @@ async def main(ctx):
             tasks.install_time = time_handler.uptime_ms()//1000
             eventlog.event('OTA bekräftad v%s, plats %s' % (tasks.version,ctx.slot))
             tasks.slot_info(ctx)
-        check_due = tasks.requested or (automatic and time.ticks_diff(now, next_check) >= 0)
+        check_due = buttons.start is None and (
+            tasks.requested or (automatic and time.ticks_diff(now, next_check) >= 0))
         if ctx.trial:
             tasks.status = 'Provstart'
         elif not check_due and not automatic and tasks.status in ('Provstart','Väntar på kontroll'):

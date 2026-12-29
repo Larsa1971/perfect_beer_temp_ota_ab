@@ -50,6 +50,17 @@ Webbpanelen visar appversion, körande slot, reservversion, startstatus, OTA, Wi
 
 WiFi kontrolleras var tredje sekund när länken är uppe. Vid fel väntar kortet 2, 4, 8, 16 och därefter högst 30 sekunder mellan anslutningsförsöken. Vart tredje misslyckande återställer nätverksgränssnittet. NTP försöker separat med ökande väntetid upp till fem minuter. Före första synkronisering visas ”Väntar på tid”. Total energimätning och reglering fortsätter men dygnsstatistik och daterade kompressortider väntar.
 
+## Planerad avstängning
+
+1. Vänta tills kortet har synkroniserad tid och en bekräftad app. Släpp båda statistikknapparna.
+2. Håll **Stat1 (GP13)** och **Stat2 (GP15)** intryckta tillsammans i tre sekunder. Ett kortare tryck avbryter. Knapparna fungerar som vanligt var för sig.
+3. Vänta på **Statistik sparad** och **Du kan stänga av nu** innan du bryter strömmen. Vid klockfel eller skrivfel visas ingen sådan bekräftelse. Släpp knapparna och försök igen.
+4. Om strömmen är kvar ligger båda kompressorutgångarna låga. Mätning, webb och OTA är pausade. Släpp båda knapparna och håll sedan in dem tillsammans i tre sekunder för omstart. Det vanliga återstartsskyddet gäller.
+
+Kortet sparar dagens och gårdagens dygnsräknare i `/daily-power.json` med kontrollsumma. Filen kontrolleras innan displayen ger klartecken. Vid nästa start fortsätter temperaturstyrningen även om klockan ännu inte är synkroniserad. Återläsningen väntar på svenskt datum. Samma dag fortsätter räknarna utan att tiden avstängd räknas med. En senare dag avslutas sparat dygn i `/data` och dagens räknare börjar på noll. Vid längre avbrott skapas inga filer för dagar utan mätdata och det sparade dygnet visas inte som gårdagen.
+
+Funktionen gäller planerad avstängning. Temperaturhistorik i RAM, totaler sedan start och utgångslägen sparas inte.
+
 ## Dygnsstatistik och OTA
 
 Dagens energiförbrukning anges i Wh och dagens strömförbrukning i Ah. Dygnsfilen visar mättid i millisekunder och timmar. Snittström och snitteffekt är Ah respektive Wh delat med faktisk mättid i timmar. Filnamnet visar samma ström med tre decimaler, exempelvis `2026-12-29_0.26Ah_0.052A.txt` efter fem timmar. Utan mättid visas `--`. Intervall över tio sekunder, avbrott vid läsfel och intervall över dygnsgränsen räknas bort. Kompressorns procenttal avser fortfarande ett nominellt dygn på 24 timmar.
