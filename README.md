@@ -54,7 +54,7 @@ WiFi kontrolleras var tredje sekund när länken är uppe. Vid fel väntar korte
 
 Displayens Free visar ledigt RAM vid senaste skärmuppdateringen. GC visar ledigt RAM direkt efter senaste manuella minnesstädningen. Båda använder 1 024 byte per enhet. Webbpanelen visar dessa mått tillsammans i KiB och dessutom hur mycket RAM som används. JSON-fälten heter mem_free_kb, gc_free_kb och mem_used_kb. gc_free_kb är null före första manuella städningen.
 
-Dygnsbytet sparar kompressorns sekunder tillsammans med energivärdena. Gårdagens räknare visas i webbpanelen och återställs vid omstart. Senaste styrfel skiljer på givarfel, minnesfel och programfel. Vid fel i mätloopen stängs båda utgångarna av.
+Dygnsbytet sparar kompressorns sekunder tillsammans med energivärdena. Webbpanelen visar kompressortiden för både igår och idag i timmar med tre decimaler. Exempelvis motsvarar 0.250 timmar 15 minuter. Räknarna i RAM återställs vid omstart. Senaste styrfel skiljer på givarfel, minnesfel och programfel. Vid fel i mätloopen stängs båda utgångarna av.
 
 Manuell minnesstädning sker normalt var tredje sekund och inför OTA, dygnsloggning och generering av hela HTML-sidan. Vid mindre än 64 KiB ledigt RAM görs en extra kontroll med minst en sekund mellan lågminnesstädningarna. MicroPythons automatiska städning är kvar. Statistiken gäller manuella körningar. Lägsta fria RAM är lägsta observerade värde sedan appstart. Jämför gc_after i byte med tidigare versioners mätningar efter städning. Webbpanelens aktuella minne kan variera mellan körningarna.
 

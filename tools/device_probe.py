@@ -21,6 +21,9 @@ s = Store().load()
 root = '/slots/' + s['active']
 m = verify_slot(root, trust.PUBLIC_KEY, sys.implementation.version)
 print('Signature, hashes, file set and on-target compile OK:', m['version'])
+# Release verification buffers before PicoGraphics allocates its framebuffer.
+del m
+gc.collect()
 sys.path.insert(0, root)
 import app_main
 class ProbeContext:

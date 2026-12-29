@@ -64,6 +64,23 @@ class Layout(unittest.TestCase):
         self.assertIn('fetch("/delete"',html)
         self.assertIn('data-file="prov.txt"',html)
 
+    def test_compressor_hours(self):
+        with patch.multiple(self.web, get_ram_kb=lambda:(1,2), get_start_time_str=lambda:'',
+                            get_uptime=lambda:'', get_tasks_status=lambda:[], list_data_files=lambda:[]):
+            with patch.dict(self.web.controller.DISPLAY_DATA,
+                            comp_on_seconds_yesterday=3598, comp_on_seconds_today=900):
+                page = self.request('/')
+            with patch.dict(self.web.controller.DISPLAY_DATA, comp_on_seconds_today=0, clear=True):
+                empty = self.request('/')
+        self.assertIn('Kompressortid igår (h)', page)
+        self.assertIn('Kompressortid idag (h)', page)
+        self.assertIn('id="comp_on_hours_yesterday">0.999</td>', page)
+        self.assertIn('id="comp_on_hours">0.250</td>', page)
+        self.assertIn('id="comp_on_hours_yesterday">--</td>', empty)
+        self.assertIn('id="comp_on_hours">0.000</td>', empty)
+        self.assertIn('hours(d.comp_on_seconds_yesterday)', page)
+        self.assertIn('hours(d.comp_on_seconds_today)', page)
+
     def test_commands(self):
         html = self.request('/settings')
         self.assertIn('id="commands" method="post"',html)

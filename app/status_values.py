@@ -4,6 +4,10 @@
 
 import app_config as cfg
 
+def _hours(seconds):
+    return "%.3f" % (seconds / 3600) if isinstance(seconds, (int, float)) else "--"
+
+
 def values(web):
     html_escape = web.html_escape
     uptime = web.get_uptime()
@@ -85,7 +89,7 @@ def values(web):
 
         "comp_on_since": html_escape(d.get("comp_on_since", "--")),
         "comp_off_since": html_escape(d.get("comp_off_since", "--")),
-        "comp_on_seconds_yesterday": html_escape(d.get("comp_on_seconds_yesterday", "--")),
+        "comp_on_hours_yesterday": _hours(d.get("comp_on_seconds_yesterday")),
         "last_fault": html_escape(d.get("last_fault", "--")),
         "ram_low": html_escape(d.get("ram_low", "--")),
         "gc_free_kb": html_escape(d.get("gc_free_kb") if d.get("gc_free_kb") is not None else "--"),
@@ -97,7 +101,7 @@ def values(web):
         "gc_count": html_escape(d.get("gc_count", "--")),
         "gc_reason": html_escape(d.get("gc_reason", "--")),
         "comp_on_seconds_today": html_escape(d.get("comp_on_seconds_today", "--")),
-        "comp_on_hours": html_escape(d.get("comp_on_hours", "--")),
+        "comp_on_hours": _hours(d.get("comp_on_seconds_today")),
 
         "charge_ah": html_escape(d.get("charge_ah", "--")),
         "energy_wh": html_escape(d.get("energy_wh", "--")),

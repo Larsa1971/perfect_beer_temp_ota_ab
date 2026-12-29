@@ -120,7 +120,7 @@ _HTML_HEAD_AND_BODY_1 = """\
             <tr><td class="label">Kompressor på</td><td class="value" id="comp_on_since">{comp_on_since}</td></tr>
             <tr><td class="label">Kompressor av</td><td class="value" id="comp_off_since">{comp_off_since}</td></tr>
             <tr><td class="label">Senaste styrfel</td><td class="value" id="last_fault">{last_fault}</td></tr>
-            <tr><td class="label">Kompressortid igår</td><td class="value" id="comp_on_seconds_yesterday">{comp_on_seconds_yesterday} s</td></tr>
+            <tr><td class="label">Kompressortid igår (h)</td><td class="value" id="comp_on_hours_yesterday">{comp_on_hours_yesterday}</td></tr>
             <tr><td class="label">Kompressortid idag (h)</td><td class="value" id="comp_on_hours">{comp_on_hours}</td></tr>
 
             <tr><td class="label">Spänning</td><td class="value" id="voltage">{voltage} V</td></tr>

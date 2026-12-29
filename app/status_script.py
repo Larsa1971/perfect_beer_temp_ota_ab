@@ -16,6 +16,10 @@ _HTML_ADMIN = """\
         return (v === undefined || v === null) ? "--" : v;
       }
 
+      function hours(seconds) {
+        return typeof seconds === "number" ? (seconds / 3600).toFixed(3) : "--";
+      }
+
       function setText(id, v, suffix) {
         var el = byId(id);
         if (!el) return;
@@ -106,7 +110,7 @@ _HTML_ADMIN = """\
 
           setText("comp_on_since", d.comp_on_since);
           setText("comp_off_since", d.comp_off_since);
-          setText("comp_on_seconds_yesterday", d.comp_on_seconds_yesterday, " s");
+          setText("comp_on_hours_yesterday", hours(d.comp_on_seconds_yesterday));
           setText("last_fault", d.last_fault, "");
           setText("ram_low", d.ram_low, " byte");
           setText("gc_before", d.gc_before, " byte");
@@ -116,7 +120,7 @@ _HTML_ADMIN = """\
           setText("gc_peak_us", d.gc_peak_us, " µs");
           setText("gc_count", d.gc_count, "");
           setText("gc_reason", d.gc_reason, "");
-          setText("comp_on_hours", d.comp_on_hours);
+          setText("comp_on_hours", hours(d.comp_on_seconds_today));
 
           setText("voltage", d.voltage, " V");
           setText("current", d.current, " A");
