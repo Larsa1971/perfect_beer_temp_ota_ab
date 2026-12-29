@@ -80,6 +80,8 @@ async def main(ctx):
     except OSError:
         pass
     eventlog.start(ctx, time_handler, tasks.machine)
+    if getattr(ctx, 'boot_display', None) is c.display:
+        eventlog.event('Display återanvänd från startkoden')
     if ctx.trial:
         ctx.phase = "dygnsdata"
         import daily_store

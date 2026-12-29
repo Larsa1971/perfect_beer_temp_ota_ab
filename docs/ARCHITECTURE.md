@@ -73,3 +73,11 @@ Startkoden i `device/ota/boot.py` installeras via USB och tillhör inte appens O
 Efter en misslyckad provstart tar startkoden bara med uppgifter från samma försöksnummer i `/log/rollback.txt`. Den tidigare appen för över raden till händelseloggen när tiden synkroniserats. En bekräftad provstart tar bort spårfilen. Full flash eller avbruten skrivning kan ge ofullständiga uppgifter. Diagnostikfel ska inte blockera återgången.
 
 En plötslig omstart ger som mest det senast skrivna steget och kortets omstartskod. På Pico kan även en programstyrd omstart ge `WDT_RESET`. Koden i sig bevisar därför inte att watchdogens tidsgräns överskreds.
+
+## Bildbuffert och minnesfragmentering
+
+På Pico 2 W med Pimoronis MicroPython 1.29.0 kräver den testade PicoGraphics-konfigurationen 76 800 sammanhängande byte för displayen. Totalt ledigt RAM räcker inte som mått. Vid verifieringen kompileras alla appfiler och de tillfälliga allokeringarna kan dela upp ledigt RAM i mindre områden.
+
+Startkoden i `device/ota/boot.py` reserverar därför 96 KiB före verifieringen. När hela partitionen har verifierats frigör den reservationen och manifestet, kör GC och importerar `display_hw` om filen finns i det signerade manifestet. Appen använder samma displayobjekt via MicroPythons modulcache. Äldre appar utan modulen behåller sin egen displayinitiering.
+
+Den nya startkoden kräver USB-installation på befintliga kort. Appversion 25 loggar ”Display återanvänd från startkoden” när den har verifierat objektets identitet. Appuppdatering via OTA ensam installerar inte minnesreservationen.

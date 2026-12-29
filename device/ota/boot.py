@@ -106,6 +106,26 @@ def note_rollback(old, new, detail=""):
     except Exception:
         pass
 
+def prepare_slot(ctx, root, key):
+    import gc
+    # Keep one large region out of the compiler's allocation pattern.
+    # Pico Display 2 needs 76,800 contiguous bytes on Pimoroni MicroPython.
+    gc.collect()
+    reserve = bytearray(96 * 1024)
+    verified = verify_slot(root, key, sys.implementation.version, ctx.feed)
+    ctx.version = verified.get('version')
+    preload = any(f['path'] == 'display_hw.py' for f in verified.get('files', ()))
+    del verified, reserve
+    gc.collect()
+    sys.path.insert(0, root)
+    if preload:
+        ctx.phase = 'PicoGraphics'
+        trace(ctx)
+        ctx.feed()
+        import display_hw
+        ctx.boot_display = display_hw.display
+
+
 def start():
     import trust
     # Recovery jumper GP22 to GND bypasses app/WDT; leave it out in production.
@@ -123,14 +143,7 @@ def start():
     ctx = Context(store, s, slot, trial, wdt)
     try:
         trace(ctx)
-        verified = verify_slot('/slots/' + slot, trust.PUBLIC_KEY, sys.implementation.version, ctx.feed)
-        ctx.version = verified.get('version')
-        # Release manifest and verification buffers before the display needs
-        # a contiguous 76,800-byte framebuffer, also on rollback.
-        del verified
-        import gc
-        gc.collect()
-        sys.path.insert(0, '/slots/' + slot)
+        prepare_slot(ctx, '/slots/' + slot, trust.PUBLIC_KEY)
         ctx.phase = "import"
         trace(ctx)
         import app_main

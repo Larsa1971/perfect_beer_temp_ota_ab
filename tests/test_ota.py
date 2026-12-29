@@ -222,6 +222,27 @@ class OTA(unittest.TestCase):
             ctx.phase='energy'
             with self.assertRaises(Reset):ctx.feed()
             self.assertIn('energy timeout',boot.last_attempt(ctx.state))
+    def test_preload_only_after_verification(self):
+        from types import SimpleNamespace
+        with patch.dict(sys.modules, dict(machine=SimpleNamespace(), config=SimpleNamespace())):
+            import ota.boot as boot
+        ctx = SimpleNamespace(feed=lambda: None, trial=False)
+        module = SimpleNamespace(display=object())
+        with patch.object(sys, 'path', list(sys.path)), patch.dict(sys.modules, display_hw=module), \
+                patch.object(boot, 'verify_slot') as verify:
+            verify.side_effect = ValueError('rejected')
+            with self.assertRaises(ValueError):
+                boot.prepare_slot(ctx, '/slots/B', self.key)
+            self.assertFalse(hasattr(ctx, 'boot_display'))
+            verify.side_effect = None
+            verify.return_value = dict(version=23, files=[dict(path='app_main.py')])
+            boot.prepare_slot(ctx, '/slots/B', self.key)
+            self.assertFalse(hasattr(ctx, 'boot_display'))
+            verify.return_value = dict(version=24, files=[dict(path='display_hw.py')])
+            boot.prepare_slot(ctx, '/slots/A', self.key)
+            self.assertIs(ctx.boot_display, module.display)
+            self.assertEqual(ctx.version, 24)
+
     def test_actual_boot_failed_selftest_rolls_back(self):
         from types import SimpleNamespace
         with patch.dict(sys.modules,{'machine':SimpleNamespace(),'config':SimpleNamespace()}):
