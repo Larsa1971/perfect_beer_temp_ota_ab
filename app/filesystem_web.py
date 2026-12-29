@@ -9,11 +9,16 @@ from web_response import html_escape, _awrite
 
 _busy = False
 _MAX_DEPTH = 16
+# Physical capacity of the target board, not the size of the firmware image.
+_PICO2W_FLASH_KIB = 4096
 
 STYLE = """<style>
 #filsystem{font-variant-numeric:tabular-nums}
 #filsystem .pair{display:flex;justify-content:space-between;gap:8px;padding:5px 0}
 #filsystem progress{width:100%;height:14px;accent-color:#006961}
+#filsystem .inventory{display:flex;flex-direction:column}
+#filsystem .tree{order:1}
+#filsystem .breakdown{background:#eff5f5;padding:8px 12px;border-radius:10px;margin:8px 0}
 #filsystem .dir{position:relative;border-top:1px solid #d4dfdf}
 #filsystem summary{font-size:1rem;margin:0;padding:10px 7em 10px 0;overflow-wrap:anywhere}
 #filsystem .total{position:absolute;top:10px;right:0;pointer-events:none}
@@ -81,7 +86,7 @@ async def _walk(writer, system):
             await _awrite(writer, '</div></details><span class="total">%s%d B</span></div>' %
                           ('≥ ' if frame[3] else '', frame[2]))
             if not stack:
-                return count, legacy
+                return count, legacy, frame[2], frame[3]
             stack[-1][2] += frame[2]
             if frame[3]:
                 stack[-1][3] = True
@@ -119,6 +124,25 @@ async def _walk(writer, system):
                       (label, value))
 
 
+def _kib(tenths):
+    return '%d,%d KiB' % (tenths // 10, tenths % 10)
+
+
+def _breakdown(size, incomplete, free, used, current):
+    if (incomplete or free is None or used is None or free + used <= 0
+            or current != (free, used) or size > used * 1024):
+        return '<small>Uppdelningen är osäker. Uppdatera fillistan för en ny mätning.</small>'
+    # Round only the file total. The displayed parts must add up to used KiB.
+    files = (size * 10 + 512) // 1024
+    return ('<div class="breakdown"><strong>Så används filsystemet</strong>'
+            '<div class="pair">Synliga filer<span class="size">%s</span></div>'
+            '<div class="pair">Filsystem och block<span class="size">%s</span></div>'
+            '<div class="pair">Ledigt<span class="size">%d KiB</span></div>'
+            '<small>Skillnaden mellan använt utrymme och filernas storlek omfattar bland annat '
+            'kataloger, metadata och oanvänt utrymme i tilldelade block.</small></div>'
+            % (_kib(files), _kib(used * 10 - files), free))
+
+
 async def panel(writer, web, expanded):
     global _busy
     system = getattr(web.task_handler, 'system', {})
@@ -128,8 +152,14 @@ async def panel(writer, web, expanded):
         await _awrite(writer, '<p>Flashutrymmet kunde inte läsas.</p>')
     else:
         total = free + used
+        if total <= _PICO2W_FLASH_KIB:
+            await _awrite(writer, '<div class="pair">Flashminne · Pico 2 W<strong>%d KiB</strong></div>'
+                          '<div class="pair">Firmwareområde<span>%d KiB</span></div>'
+                          '<small>Avsatt utanför filsystemet. Firmware kan använda en mindre del.</small>'
+                          % (_PICO2W_FLASH_KIB, _PICO2W_FLASH_KIB - total))
+        await _awrite(writer, '<strong>Filsystemets kapacitet</strong>')
         await _awrite(writer, '<div class="pair"><strong>%d KiB ledigt</strong><span>Totalt %d KiB</span></div>'
-                      '<progress aria-label="Använt flashminne" max="%d" value="%d"></progress>'
+                      '<progress aria-label="Använt utrymme i filsystemet" max="%d" value="%d"></progress>'
                       '<small>%d KiB använt (%d %%)</small>' % (free, total, total, used, used, used*100//total))
     await _awrite(writer, '<div class="pair">Aktiv app<strong>%s · v%s</strong></div>'
                   '<div class="pair">Reserv<strong>%s</strong></div>'
@@ -139,15 +169,20 @@ async def panel(writer, web, expanded):
     if expanded and not _busy:
         _busy = True
         try:
-            await _awrite(writer, '<small>Öppna en katalog för att se innehållet. Storleken inkluderar underkataloger.</small>')
-            count, legacy = await _walk(writer, system)
-            await _awrite(writer, '<small>%d filer med känd storlek. Flashminnet används även av filsystemet.</small>' % count)
+            await _awrite(writer, '<div class="inventory"><div class="tree"><small>Öppna en katalog för att se innehållet. Storleken inkluderar underkataloger.</small>')
+            count, legacy, size, incomplete = await _walk(writer, system)
+            await _awrite(writer, '<small>%d filer med känd storlek.</small>' % count)
             if legacy:
                 await _awrite(writer, '<p class="warn">/pre-v1/ kan innehålla en äldre installation. Kontrollera innehållet innan du tar bort något.</p>')
+            await _awrite(writer, '</div>')
+            await _awrite(writer, _breakdown(size, incomplete, free, used, web.get_fs_kb()))
+            await _awrite(writer, '</div>')
         finally:
             _busy = False
     elif expanded:
         await _awrite(writer, '<p>En inventering pågår. Försök igen om en stund.</p>')
+    else:
+        await _awrite(writer, '<small>Visa fillistan för att se hur utrymmet fördelas mellan filer och övriga block.</small>')
     await _awrite(writer, '<a class="load" href="/settings?fs=1#filsystem">%s</a>'
                   '<small>Spara eventuella ändringar först. Länken laddar om sidan.</small></section>' %
                   ('Uppdatera fillistan' if expanded else 'Visa kataloger och filer'))

@@ -47,6 +47,35 @@ class Filesystem(unittest.TestCase):
         self.assertTrue(html.endswith('</html>'))
         self.assertFalse(self.paths)
 
+    def test_flash_capacity_without_listing(self):
+        page = self.page.request('/settings')
+        self.assertIn('Pico 2 W<strong>4096 KiB', page)
+        self.assertIn('Firmwareområde<span>2048 KiB', page)
+        self.assertNotIn('Synliga filer', page)
+        self.assertFalse(self.paths)
+
+    def test_flash_breakdown(self):
+        self.tree['/'] = [('app', DIR, 1), ('boot.py', FILE, 2, 319)]
+        self.tree['/app'] = [('code.py', FILE, 3, 293000)]
+        with patch.object(self.web, 'get_fs_kb', return_value=(1532, 516)):
+            page = self.page.request('/settings?fs=1')
+        self.assertIn('Synliga filer<span class="size">286,4 KiB', page)
+        self.assertIn('Filsystem och block<span class="size">229,6 KiB', page)
+        self.assertIn('Ledigt<span class="size">1532 KiB', page)
+
+    def test_flash_inconsistent_or_incomplete(self):
+        for size, partial, current in [(0, True, (1536,512)), (1, False, (1532,516)),
+                                       (524289, False, (1536,512))]:
+            text = self.fs._breakdown(size, partial, 1536, 512, current)
+            self.assertIn('osäker', text)
+            self.assertNotIn('Filsystem och block', text)
+
+    def test_other_partition_size(self):
+        with patch.object(self.web, 'get_fs_kb', return_value=(1024, 512)):
+            page = self.page.request('/settings?fs=1')
+        self.assertIn('Firmwareområde<span>2560 KiB', page)
+        self.assertIn('Totalt 1536 KiB', page)
+
     def test_folders_before_files_at_every_level(self):
         self.tree['/'] = [('boot.py', FILE, 1, 5), ('data', DIR, 2),
                           ('config.py', FILE, 3, 10), ('log', DIR, 4)]
@@ -113,5 +142,5 @@ class Filesystem(unittest.TestCase):
             async def awrite(self, chunk):
                 self.largest = max(self.largest, len(chunk))
         sink = Sink()
-        self.assertEqual(asyncio.run(self.fs._walk(sink, {})), (1000, False))
+        self.assertEqual(asyncio.run(self.fs._walk(sink, {})), (1000, False, 2000, False))
         self.assertLess(sink.largest, 512)
